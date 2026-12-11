@@ -920,7 +920,7 @@ var DATA = {
   refs: {
     P42: { book: "Procedure 4-2 done;", app: "\"Prepare the radio\" done;" },
     S42: { book: " (Section 4.2)", app: "" },
-    C1T: { book: "the Chapter 1 table", app: "the NOAA table" },
+    C1T: { book: "the Chapter 1 table", app: "this order: 162.550, 162.400, 162.475, 162.425, 162.450, 162.500, 162.525," },
     C115: { book: "Chapter 1, section 1.5", app: "the FRS listening steps" },
     P53: { book: "Procedure 5-3", app: "UV-17R: the line A steps above" },
     C44: { book: " (Chapter 4, section 4.4)", app: "" }
@@ -973,7 +973,7 @@ var DATA = {
       ["K5 Plus: [V/M]. UV-17R: hold [MENU]. Then {C3}", "Channel mode, {FD5} with {C3D}", "Channel mode takes three digits: channel 12 is [0] [1] [2]"]] },
     p55: { book: "Procedure 5-5", title: "Weather mode", models: "UV-17R and K5 Plus", fixed: true, rows: [
       ["Hold [0 SQL] about 3 seconds", "The weather icon", "The radio switches to the weather band"],
-      ["Hold [0 SQL] 3 s again to scan all 10 weather channels; the scan stops on one that is broadcasting. Hold [0 SQL] 3 s again to stop the scan", "A weather channel", "A computer voice reading forecasts means you found your station"],
+      ["Hold [#] about 3 s to scan all 10 weather channels; the scan stops on one that is broadcasting. Hold [#] about 3 s again to stop the scan", "A weather channel", "A computer voice reading forecasts means you found your station"],
       ["[▲]/[▼] to pick a channel by hand, if needed", "The next weather channel", ""],
       ["To leave: press [EXIT]; if the weather icon stays, press [MENU]", "Your previous frequency or channel", "Either manual also lists PTT as a way out. Never use it: a second press transmits on the frequency you return to"]] },
     p56: { book: "Procedure 5-6", title: "Store a repeater channel", models: "UV-17R and K5 Plus",
@@ -1003,7 +1003,7 @@ var DATA = {
     newer: { prep: [], noaa: null, store: null, rpt: null, note: "" }
   },
   /* UV-5RM Plus and UV-5R Mini: weather mode text and menu table, copied */
-  newerWeather: "Both newer radios have a receive-only weather mode, entered by holding [0] for 3 seconds. Channels 1 to 7 are the US frequencies in the order of the Lesson 1 table (1 = 162.550); 8 to 10 are Canadian (161.650, 161.775, 163.275). On the UV-5RM Plus, hold [0] for 3 seconds again to scan the ten channels; the scan stops on one that is broadcasting. Hold [0] for 3 seconds once more to stop the scan. Use it for NOAA on these models instead of a stored channel. To leave weather mode, press [EXIT]; if the weather icon stays, press [MENU]. Never use PTT to leave: PTT also leaves weather mode, and the radio is then on a channel that can transmit (a second press transmits).",
+  newerWeather: "Both newer radios have a receive-only weather mode, entered by holding [0] for 3 seconds. Channels 1 to 7 are the US frequencies in the order of the Lesson 1 table (1 = 162.550); 8 to 10 are Canadian (161.650, 161.775, 163.275). On the UV-5RM Plus, hold [#] for 3 seconds to scan the ten channels; the scan stops on one that is broadcasting. Hold [#] for 3 seconds again to stop the scan. [▲]/[▼] pick a channel by hand. The UV-5R Mini also starts the weather scan with a 3-second hold of [#]. Use it for NOAA on these models instead of a stored channel. To leave weather mode, press [EXIT]; if the weather icon stays, press [MENU]. Never use PTT to leave: PTT also leaves weather mode, and the radio is then on a channel that can transmit (a second press transmits).",
   newerMenus: [
     ["Mode key", "[VFO/MR] (orange)", "[V/M]"], ["Channels", "001 to 999", "CH001 to CH999"], ["Step", "1 STEP", "2.1 Step"],
     ["Transmit CTCSS", "12 T-CTCS", "3.8 TX CTCSS"], ["Receive CTCSS", "10 R-CTCS", "3.6 RX CTCSS"], ["Offset direction", "28 SFT-D", "Direction (printed *14)"],
@@ -1699,11 +1699,11 @@ var Logic = (function (D) {
       return h;
     }
     plan.prep.forEach(function (p) { h += procTable(p); });
-    var seen = {};
+    var seen = {}, fileOnly = [];
     plan.items.forEach(function (it) {
       if (L.isNoaa(it.f) && seen.noaa) return; if (L.isNoaa(it.f)) seen.noaa = true;
+      if (it.fileOnly) { fileOnly.push(it); return; }   /* grouped in one block at the end (MEGA2 BP1-8) */
       h += "<h3>" + esc(it.name) + " – " + it.f.toFixed(4).replace(/0$/, "") + " MHz</h3>";
-      if (it.fileOnly) { h += "<p>The keypad cannot make this channel listen-only. Load it with the channel file.</p>"; return; }
       if (it.listen) h += procTable(it.listen, "Listen now, without storing");
       if (it.outputOnly) h += "<p class=\"err\">" + SYM.no + " " + esc(L.OUTPUT_ONLY_NOTE) + "</p>";
       if (it.noTone) h += "<p>A repeater without a tone: the printed repeater steps always set a tone. The steps below store the output only, for listening; load the full repeater with the channel file.</p>";
@@ -1718,6 +1718,11 @@ var Logic = (function (D) {
         h += procTable(it.proc, it.proc.title + (it.weatherMode ? "" : " (channel " + it.loc + ")"));
       }
     });
+    if (fileOnly.length) {
+      var frs = fileOnly.filter(function (it) { return /^(FRS|GMRS)\d+$/.test(it.name); }), other = fileOnly.filter(function (it) { return !/^(FRS|GMRS)\d+$/.test(it.name); });
+      if (frs.length) h += "<h3>" + esc(frs.length > 1 ? frs[0].name + "–" + frs[frs.length - 1].name : frs[0].name) + " (462/467 MHz)</h3><p>The keypad cannot make this channel listen-only" + (frs.length > 1 ? ", nor any other channel in this group. Load them with the channel file, or leave them out of the keypad." : ". Load it with the channel file, or leave it out of the keypad.") + "</p>";
+      other.forEach(function (it) { h += "<h3>" + esc(it.name) + " – " + it.f.toFixed(4).replace(/0$/, "") + " MHz</h3><p>The keypad cannot make this channel listen-only. Load it with the channel file.</p>"; });
+    }
     return h;
   }
   function renderKeys() { $("keys-out").innerHTML = keysHtml(); }
@@ -1750,7 +1755,7 @@ var Logic = (function (D) {
       var cur = S.plan[k]; $("p-" + k).innerHTML = list.map(function (x) { return opt(x[0], x[1], x[0] === cur); }).join("");
       if (!list.some(function (x) { return x[0] === cur; })) { $("p-" + k).value = list[Math.min(list.length - 1, k === "main" ? 0 : 1)][0]; S.plan[k] = $("p-" + k).value; }
     });
-    var note = { US: "Pick from channels 15 to 22: FRS radios are limited to 0.5 watt on channels 8–14. Privacy code: OFF.", CA: "Same 22 channels as the US; IC-certified FRS/GMRS radios only, 2 W ERP maximum (0.5 W on 8–14); no repeaters, no call sign. Privacy code: OFF.",
+    var note = { US: "Pick from channels 15 to 22: car and base GMRS radios may use up to 50 watts there, instead of 5 watts ERP on channels 1–7; channels 8–14 are limited to 0.5 watt. Privacy code: OFF.", CA: "Same 22 channels as the US; IC-certified FRS/GMRS radios only, 2 W ERP maximum (0.5 W on 8–14); no repeaters, no call sign. Privacy code: OFF.",
       UK: "PMR446 radios: 446.0–446.2 MHz, 0.5 W ERP, built-in antenna. Channel numbers vary by brand: check each radio's manual. Privacy code: OFF.", AU: D.intl.AU.cbNote };
     $("p-chan-note").textContent = note[S.country];
     $("p-noaa-f").hidden = S.country !== "US";
@@ -1804,7 +1809,7 @@ var Logic = (function (D) {
       h += "<div class=\"cards" + (pi ? " pbreak" : "") + "\">" + cells.map(function (m) {
         if (!m) return "<div class=\"card\"></div>";
         var role = L.memberRole(m, { country: S.country, lic: S.lic }), listen = !role.talk;
-        return "<div class=\"card\"><b>" + blank(m.name) + "</b><br>" + (listen ? (m.radio === "gmrs" ? "Your radio: listen only until the GMRS license arrives.<br>Listen on: " : "Your radio: listen only. Do not press PTT.<br>Listen on: ") : "Family channel: ") + esc(chanText(p.main)) + ", code OFF<br>Backup: " + esc(chanText(p.backup)) + "<br>Check-in: " + t12(p.checkin) + "<br>Meeting place: " + blank(p.m3 || p.m2) + "</div>";
+        return "<div class=\"card\"><b>" + blank(m.name) + "</b><br>" + (listen ? (m.radio === "gmrs" ? "Your radio: listen only until the GMRS license arrives.<br>Listen on: " : "Your radio: listen only. Do not press PTT.<br>Listen on: ") : "Family channel: ") + esc(chanText(p.main)) + ", code OFF<br>Backup: " + esc(chanText(p.backup)) + "<br>Check-in: " + t12(p.checkin) + "<br>Meeting place: " + blank(p.m2 || p.m3) + (p.m2 && p.m3 ? "<br>Can't get home: " + esc(p.m3) : "") + "</div>";
       }).join("") + "</div>";
       h += "<div class=\"cards pbreak\">" + [1, 0, 3, 2, 5, 4, 7, 6].map(function (j) {
         var m = cells[j]; if (!m) return "<div class=\"card\"></div>";

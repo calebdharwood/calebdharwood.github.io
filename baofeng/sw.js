@@ -1,6 +1,6 @@
 /* Radio Plan Builder offline copy. Same-origin files only; nothing you type is cached. Cache-first; a new version
    of the app gets a new cache name and replaces the old one. */
-var CACHE = "rpb-c8127420e74e";
+var CACHE = "rpb-fb3821b71b3a";
 var FILES = ["./", "./index.html", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png", "./manifest.webmanifest"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
