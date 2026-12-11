@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Power Station Navigator: plan, size, and test a portable power station and backup plan. Companion tool to The Portable Power Station &amp; Solar Generator Bible.">
+<title>POWER STATION NAVIGATOR</title>
+<style>
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#21262d;--surface3:#1b2430;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;--text3:#6e7681;--accent:#f5b041;
+  --green:#7ee787;--green-bg:#0d2818;--green-border:#238636;
+  --red:#f85149;--red-bg:#2d1117;--red-border:#da3633;
+  --yellow:#d29922;--yellow-bg:#2d1f00;--yellow-border:#9e6a03;
+  --blue:#58a6ff;--blue-bg:#0c1f36;--blue-border:#1f6feb;
+  --rank-high:#da3633;--rank-mid:#d29922;--rank-low:#388bfd;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+.header{background:linear-gradient(135deg,#1a1f2e,#0d1117);border-bottom:2px solid var(--accent);padding:16px 20px;position:sticky;top:0;z-index:100}
+.header-inner{display:flex;align-items:center;justify-content:space-between;max-width:1280px;margin:0 auto;gap:14px}
+.logo{cursor:pointer}.logo h1{font-size:22px;font-weight:800;color:var(--accent);letter-spacing:-.4px}.logo small{font-size:11px;color:var(--text2);display:block;margin-top:2px}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}.btn-back,.btn-pill{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:600}.btn-back{display:none}.btn-back:hover,.btn-pill:hover{border-color:var(--accent)}
+.container{max-width:1280px;margin:0 auto;padding:20px 16px 40px}
+.grid-2{display:grid;grid-template-columns:1.15fr .95fr;gap:16px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+@media(max-width:980px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.golden-rule{background:#2d1b00;border:1px solid var(--accent);border-radius:12px;padding:14px 18px;margin-bottom:16px}.golden-rule h3{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:4px}.golden-rule p{font-size:13px;line-height:1.55}
+.section-title{font-size:15px;font-weight:700;margin-bottom:12px}.sub-title{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:10px}.muted{font-size:12px;color:var(--text2);line-height:1.55}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:9px 14px;cursor:pointer;font-size:13px;font-weight:700}.tab.active{background:var(--blue-bg);border-color:var(--blue-border);color:#d6e9ff}.tab-panel{display:none}.tab-panel.active{display:block}
+.ladder-toggle{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;cursor:pointer;text-align:left;margin-bottom:16px}.ladder-toggle h3{font-size:15px;font-weight:700;color:var(--blue)}.ladder-toggle p{font-size:12px;color:var(--text2);margin-top:4px}.ladder-toggle.open{border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0;background:#1a2332}
+.ladder-content{background:var(--surface);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:16px 18px;margin-bottom:16px;display:none}.ladder-content.open{display:block}.ladder-step{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--surface2)}.ladder-step:last-child{border-bottom:none}.step-num{background:var(--accent);color:var(--bg);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}.step-text strong{font-size:14px}.step-text span{font-size:12px;color:var(--text2);display:block}
+.path-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.path-card,.preset-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:border-color .15s,background .15s}.path-card:hover,.preset-card:hover{border-color:var(--accent);background:#1a1f2e}.path-icon,.preset-icon{font-size:24px;flex-shrink:0;margin-top:2px}.path-name,.preset-name{font-size:14px;font-weight:600}.path-desc,.preset-desc{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.45}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.form-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:720px){.form-grid,.form-grid-3{grid-template-columns:1fr}}
+.input-wrap{display:flex;flex-direction:column;gap:6px}.input-wrap label{font-size:12px;color:var(--text2)}.input-wrap input,.input-wrap select,.input-wrap textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px}.input-wrap input:focus,.input-wrap select:focus,.input-wrap textarea:focus{outline:none;border-color:var(--blue)}
+.check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}@media(max-width:720px){.check-grid{grid-template-columns:1fr}}.check-item{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px}.check-item input{margin-right:8px}
+.btn-primary,.btn-secondary,.btn-danger{border-radius:8px;padding:11px 14px;cursor:pointer;font-size:14px;font-weight:700;border:1px solid var(--border)}.btn-primary{background:var(--accent);color:#111;border-color:var(--accent)}.btn-secondary{background:var(--surface2);color:var(--text)}.btn-danger{background:#2a1417;color:#ffd6d6;border-color:#6d2f38}.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.note-box{background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:12px;padding:14px 16px;margin-top:14px}.note-box h4{font-size:13px;color:var(--blue);margin-bottom:6px}.note-box p{font-size:12px;line-height:1.5}
+.warn-box{background:var(--yellow-bg);border:1px solid var(--yellow-border);border-radius:12px;padding:14px 16px;margin-top:14px}.warn-box h4{font-size:13px;color:var(--yellow);margin-bottom:6px}.warn-box p{font-size:12px;line-height:1.5}
+.result-box{background:var(--green-bg);border:1px solid var(--green-border);border-radius:12px;padding:16px 18px;margin-top:16px;display:none}.result-box.open{display:block}.result-box h3{font-size:15px;color:var(--green);margin-bottom:12px}
+.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(max-width:720px){.result-grid{grid-template-columns:1fr}}.result-item{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:12px}.result-item .label{display:block;font-size:11px;color:#a7d7b1;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}.result-item .value{display:block;font-size:18px;font-weight:800}.result-item .sub{display:block;font-size:11px;color:var(--text2);margin-top:4px;line-height:1.4}.result-footer{font-size:12px;color:var(--text2);line-height:1.55;margin-top:12px}
+.snapshot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}@media(max-width:720px){.snapshot-grid{grid-template-columns:1fr}}.snapshot{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px}.snapshot h5{font-size:12px;color:var(--accent);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}.snapshot p{font-size:12px;line-height:1.5}
+.audit-table{width:100%;border-collapse:collapse;margin-top:10px}.audit-table th,.audit-table td{border-bottom:1px solid var(--surface2);padding:8px 6px;text-align:left;vertical-align:middle}.audit-table th{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}.audit-table td input,.audit-table td select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:8px 10px;font-size:13px}.audit-table td .mini-btn{width:100%;background:#261214;border:1px solid #6d2f38;color:#ffd6d6;border-radius:7px;padding:8px 10px;cursor:pointer;font-size:12px;font-weight:700}
+.summary-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}@media(max-width:720px){.summary-strip{grid-template-columns:1fr 1fr}}.metric{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px}.metric label{display:block;font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}.metric strong{font-size:18px}
+.alert-list{display:grid;gap:8px;margin-top:10px}.alert{border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.5}.alert.red{background:var(--red-bg);border:1px solid var(--red-border);color:#ffd7d4}.alert.yellow{background:var(--yellow-bg);border:1px solid var(--yellow-border);color:#ffe6a6}.alert.blue{background:var(--blue-bg);border:1px solid var(--blue-border);color:#d6e9ff}
+.svg-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:12px;overflow:auto}.chart-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:12px}.bar{height:16px;border-radius:999px;background:linear-gradient(90deg,#58a6ff,#f5b041)}.bar-track{height:16px;background:#0d1117;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-top:6px}.bar-row{margin-bottom:12px}.bar-row label{font-size:12px;color:var(--text2)}
+.brief-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-top:16px}.brief-box textarea{min-height:320px;resize:vertical}
+.footer{text-align:center;margin-top:26px;padding:16px 0;border-top:1px solid var(--surface2)}.footer p{font-size:11px;color:var(--text3);margin-top:4px}
+#home-view,#detail-view{display:none}#home-view.active,#detail-view.active{display:block}
+.detail-header{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;display:flex;gap:14px;align-items:flex-start}.detail-icon{font-size:36px}.detail-title{font-size:22px;font-weight:800}.detail-desc{font-size:13px;color:var(--text2);margin-top:4px;line-height:1.55}
+.block-title{font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px}.cause-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden}.cause-header{width:100%;background:transparent;border:none;padding:12px 16px;cursor:pointer;text-align:left;display:flex;gap:12px;align-items:center;color:var(--text)}.cause-rank{border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;color:#fff}.cause-rank.high{background:var(--rank-high)}.cause-rank.mid{background:var(--rank-mid)}.cause-rank.low{background:var(--rank-low)}.cause-name{font-size:14px;font-weight:600;flex:1}.cause-arrow{color:var(--text3);font-size:18px;transition:transform .2s}.cause-detail{padding:0 16px 14px 54px;display:none}.cause-detail.open{display:block}.fix-box{background:var(--bg);border-radius:8px;padding:10px 14px;border:1px solid var(--surface2)}.fix-label{color:var(--green);font-weight:600;margin-bottom:4px;font-size:12px;text-transform:uppercase;letter-spacing:.5px}.fix-text{font-size:13px;line-height:1.6}.fix-sequence{background:var(--green-bg);border:1px solid var(--green-border);border-radius:12px;padding:16px 20px;margin-bottom:16px}.fix-sequence h3{font-size:14px;font-weight:700;color:var(--green);margin-bottom:10px}.fix-step{display:flex;gap:10px;align-items:flex-start;padding:5px 0}.fix-step-num{color:var(--green);font-weight:700;font-size:13px;flex-shrink:0;width:20px;text-align:right}.fix-step-text{font-size:13px;line-height:1.4}.do-not-buy{background:var(--red-bg);border:1px solid var(--red-border);border-radius:12px;padding:16px 20px;margin-bottom:16px}.do-not-buy h3{font-size:14px;font-weight:700;color:var(--red);margin-bottom:10px}.tag-list{display:flex;flex-wrap:wrap;gap:8px}.tag{background:#3d1117;border:1px solid #6e3630;border-radius:4px;padding:4px 10px;font-size:12px;color:#f0a8a0}.mistake-box{background:var(--yellow-bg);border:1px solid var(--yellow-border);border-radius:12px;padding:16px 20px;margin-bottom:18px}.mistake-box h3{font-size:14px;font-weight:700;color:var(--yellow);margin-bottom:6px}.mistake-box p{font-size:13px;line-height:1.5}.related-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:20px}.related-title{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px}.related-links{display:flex;flex-wrap:wrap;gap:8px}.related-btn{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;text-align:left;font-size:12px;color:var(--blue);display:flex;gap:6px;align-items:center}.related-btn:hover{border-color:var(--blue)}.related-btn strong{color:var(--blue)}.btn-home{width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;font-size:14px;font-weight:600;margin-bottom:20px}.btn-home:hover{border-color:var(--accent)}
+
+.table-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.audit-table{min-width:760px}
+.sim-table{min-width:0}
+.check-row{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-top:8px}
+.check-row .st{font-size:12px;font-weight:800;border-radius:6px;padding:3px 8px;flex-shrink:0;min-width:56px;text-align:center}
+.st.pass{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+.st.fail{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red)}
+.st.na{background:var(--surface3);border:1px solid var(--border);color:var(--text2)}
+.check-row .ct strong{font-size:13px;display:block}.check-row .ct span{font-size:12px;color:var(--text2);line-height:1.45;display:block;margin-top:2px}
+.sim-table{width:100%;border-collapse:collapse;margin-top:10px}
+.sim-table th,.sim-table td{border-bottom:1px solid var(--surface2);padding:7px 6px;text-align:left;font-size:12px}
+.sim-table th{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
+.sim-table select,.sim-table input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:7px 8px;font-size:12px}
+.svg-chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--text2);margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.disclaimer{font-size:11px;color:var(--text3);line-height:1.5;margin-top:6px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.path-card:focus-visible,.preset-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--accent);color:var(--text);border-radius:10px;padding:10px 16px;font-size:13px;z-index:200;display:none;max-width:90vw;text-align:center}
+@media(max-width:560px){.header{padding:12px 12px}.logo h1{font-size:18px}.header-inner{flex-wrap:wrap}.btn-pill,.btn-back{padding:7px 10px;font-size:12px}.container{padding:14px 10px 32px}.card{padding:14px 12px}.tab{padding:8px 11px;font-size:12px}.detail-header{padding:14px}.detail-title{font-size:18px}.cause-detail{padding:0 12px 12px 12px}}
+
+@media(max-width:820px){
+.audit-table{min-width:0;display:block}.audit-table thead{display:none}.audit-table tbody{display:block}
+.audit-table tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px}
+.audit-table td{border:none;padding:0;display:block}
+.audit-table td::before{content:attr(data-l);display:block;font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.audit-table td:first-child{grid-column:1/-1}
+.audit-table td.a-wh{font-size:16px;align-self:end}
+.audit-table td input,.audit-table td select{background:var(--surface);padding:9px 10px}
+}
+</style>
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Power Navigator">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<div class="header"><div class="header-inner"><div class="logo" onclick="goHome()" role="button" tabindex="0"><h1>POWER STATION NAVIGATOR</h1><small>Portable Power Station &amp; Solar Generator Bible Toolkit</small></div><div class="header-actions"><button class="btn-pill" onclick="saveState()">Save</button><button class="btn-pill" onclick="loadState()">Load</button><button class="btn-pill" onclick="headerExportBrief()">Export Plan</button><button class="btn-back" id="btnBack" onclick="goHome()">&#8592; All Paths</button></div></div></div>
+<div class="container">
+<div id="home-view" class="active">
+<div class="golden-rule"><h3>&#9889; THE GOLDEN RULE</h3><p>Start with <strong>what must stay on, for how long, and how you will recharge</strong> &mdash; not with the biggest box on sale, not with marketing watt-hours, and not with a generator you have never tested. The right order prevents most expensive mistakes and most dangerous ones.</p></div>
+<div class="tabs" id="tabBar">
+<button class="tab active" data-tab="navigator" onclick="openTab('navigator',this)">Navigator</button>
+<button class="tab" data-tab="audit" onclick="openTab('audit',this)">Load Audit</button>
+<button class="tab" data-tab="willrun" onclick="openTab('willrun',this)">Will It Run?</button>
+<button class="tab" data-tab="runtime" onclick="openTab('runtime',this)">Runtime &amp; CPAP</button>
+<button class="tab" data-tab="recharge" onclick="openTab('recharge',this)">Recharge Planner</button>
+<button class="tab" data-tab="sim" onclick="openTab('sim',this)">Outage Simulator</button>
+<button class="tab" data-tab="panels" onclick="openTab('panels',this)">Panel Check</button>
+<button class="tab" data-tab="comfort" onclick="openTab('comfort',this)">Heat &amp; Cold</button>
+<button class="tab" data-tab="compare" onclick="openTab('compare',this)">Compare Units</button>
+<button class="tab" data-tab="brief" onclick="openTab('brief',this)">Outage Plan</button>
+</div>
+
+<!-- NAVIGATOR -->
+<div id="tab-navigator" class="tab-panel active">
+<button class="ladder-toggle" id="ladderToggle" onclick="toggleLadder()"><h3>&#129517; I don&rsquo;t know where to start</h3><p>Follow the planning ladder. Each step answers one question before you spend money.</p></button><div class="ladder-content" id="ladderContent"></div>
+<div class="card" style="margin-bottom:16px"><div class="section-title">Scenario presets</div><p class="muted" style="margin-bottom:10px">Tap a preset to fill the Load Audit and the sizing engine with a realistic starting point. Then replace the numbers with your own.</p><div class="grid-auto" id="presetGrid"></div></div>
+<div class="grid-2"><div class="card"><div class="section-title">Choose your main path</div><div class="path-grid" id="pathGrid"></div></div>
+<div class="card"><div class="section-title">Quick sizing engine</div><p class="muted">A disciplined first estimate using the same rules as the book: about 85 percent of rated capacity is usable on AC loads, about 90 percent on DC and USB loads, and a 20 percent safety margin on capacity, continuous output, and surge.</p>
+<div class="form-grid" style="margin-top:12px">
+<div class="input-wrap"><label for="szDaily">Daily energy need (Wh/day)</label><input id="szDaily" type="number" min="0" value="2910"></div>
+<div class="input-wrap"><label for="szDcShare">Share of energy on DC/USB (%)</label><input id="szDcShare" type="number" min="0" max="100" value="1"></div>
+<div class="input-wrap"><label for="szRun">Peak running watts (all on at once)</label><input id="szRun" type="number" min="0" value="1055"></div>
+<div class="input-wrap"><label for="szSurge">Worst-case starting watts (W)</label><input id="szSurge" type="number" min="0" value="2595"></div>
+<div class="input-wrap"><label for="szDays">Days to cover from the battery alone</label><input id="szDays" type="number" min="0.25" step="0.25" value="1"></div>
+<div class="input-wrap"><label for="szMargin">Safety margin</label><select id="szMargin"><option value="1.2" selected>Standard (20%)</option><option value="1.3">Medical or cold climate (30%)</option><option value="1.1">Minimum (10%)</option></select></div>
+<div class="input-wrap"><label for="szRecharge">Recharge plan</label><select id="szRecharge"><option value="none">Battery only</option><option value="gen" selected>Inverter generator</option><option value="solar">Solar panels</option><option value="both">Generator + solar</option></select></div>
+<div class="input-wrap"><label for="szVolt">240 V loads needed?</label><select id="szVolt"><option value="no" selected>No, 120 V only</option><option value="yes">Yes (well pump, dryer, central AC)</option></select></div>
+</div>
+<div class="btn-row"><button class="btn-primary" onclick="runSizing()">Run Navigator</button><button class="btn-secondary" onclick="useAuditInSizing()">Use Load Audit Totals</button><button class="btn-danger" onclick="resetSizing()">Reset</button></div>
+<div class="result-box" id="szResult"><h3>Suggested power station frame</h3><div class="result-grid">
+<div class="result-item"><span class="label">Rated capacity</span><span class="value" id="szCapOut">&mdash;</span><span class="sub" id="szCapSub"></span></div>
+<div class="result-item"><span class="label">Continuous output</span><span class="value" id="szContOut">&mdash;</span><span class="sub" id="szContSub"></span></div>
+<div class="result-item"><span class="label">Surge rating</span><span class="value" id="szSurgeOut">&mdash;</span><span class="sub" id="szSurgeSub"></span></div>
+<div class="result-item"><span class="label">Size class</span><span class="value" id="szClassOut">&mdash;</span><span class="sub" id="szClassSub"></span></div>
+</div><div class="snapshot-grid" id="szSnap"></div><div class="alert-list" id="szAlerts"></div><p class="result-footer">First-pass planning frame. Confirm every number against the manufacturer&rsquo;s specifications, and test your real loads at home before an outage.</p></div>
+</div></div>
+</div>
+
+<!-- LOAD AUDIT -->
+<div id="tab-audit" class="tab-panel">
+<div class="card"><div class="section-title">Load Audit Builder</div><p class="muted">List what must stay on. Use measured or nameplate watts. <strong>Duty %</strong> is the share of time a cycling appliance actually runs (a refrigerator about 30&ndash;35%). <strong>Start W</strong> is the starting surge of motors and compressors; for other devices it equals running watts. <strong>At peak?</strong> marks loads that can run at the same moment.</p>
+<div class="input-wrap" style="margin-top:12px;max-width:520px"><label for="libPick">Add from appliance library</label><select id="libPick" onchange="addFromLibrary(this)"></select></div>
+<div class="btn-row"><button class="btn-secondary" onclick="addLoadRow()">Add Blank Load</button><button class="btn-secondary" onclick="seedAudit()">Load Storm-Day Example</button><button class="btn-danger" onclick="clearAudit()">Clear All</button></div>
+<div class="table-scroll"><table class="audit-table"><thead><tr><th style="width:24%">Appliance</th><th>Running W</th><th>Start W</th><th>Hours / day</th><th>Duty %</th><th>Power</th><th>Tier</th><th>At peak?</th><th>Wh/day</th><th></th></tr></thead><tbody id="auditBody"></tbody></table></div>
+<div class="summary-strip"><div class="metric"><label>Total daily need</label><strong id="auTotal">0 Wh</strong></div><div class="metric"><label>Essential tier</label><strong id="auEss">0 Wh</strong></div><div class="metric"><label>Peak running</label><strong id="auRun">0 W</strong></div><div class="metric"><label>Worst-case start</label><strong id="auSurge">0 W</strong></div></div>
+<div class="chart-wrap" id="tierChart"></div>
+<div class="btn-row"><button class="btn-primary" onclick="useAuditInSizing(true)">Send Totals to Navigator</button></div>
+<div class="note-box"><h4>How to measure real numbers</h4><p>A plug-in energy meter between the outlet and the appliance shows watts and accumulates watt-hours over a full day. For refrigerators and freezers, a 24-hour measurement is the most reliable figure you can enter. For devices on the power station itself, its display shows the watts drawn.</p></div>
+</div></div>
+
+<!-- WILL IT RUN -->
+<div id="tab-willrun" class="tab-panel">
+<div class="grid-2"><div class="card"><div class="section-title">Will it run my appliance?</div><p class="muted">Four checks, in order. Every &ldquo;no&rdquo; has a fix. Enter your power station&rsquo;s ratings from the specification sheet.</p>
+<div class="form-grid" style="margin-top:12px">
+<div class="input-wrap"><label for="wrCap">Power station rated capacity (Wh)</label><input id="wrCap" type="number" value="2048"></div>
+<div class="input-wrap"><label for="wrCont">Continuous output (W)</label><input id="wrCont" type="number" value="2400"></div>
+<div class="input-wrap"><label for="wrSurge">Surge / peak output (W)</label><input id="wrSurge" type="number" value="4800"></div>
+<div class="input-wrap"><label for="wrPick">Appliance (library)</label><select id="wrPick" onchange="wrFromLibrary()"></select></div>
+<div class="input-wrap"><label for="wrRun">Appliance running watts</label><input id="wrRun" type="number" value="160"></div>
+<div class="input-wrap"><label for="wrStart">Appliance starting watts</label><input id="wrStart" type="number" value="1200"></div>
+<div class="input-wrap"><label for="wrAvg">Average watts over time (cycling)</label><input id="wrAvg" type="number" value="50"></div>
+<div class="input-wrap"><label for="wrOther">Other loads running at the same time (W)</label><input id="wrOther" type="number" value="95"></div>
+<div class="input-wrap"><label for="wrHours">Hours you need it to run</label><input id="wrHours" type="number" step="0.5" value="12"></div>
+<div class="input-wrap"><label for="wrType">Connected to</label><select id="wrType"><option value="ac" selected>AC outlet</option><option value="dc">DC / USB output</option></select></div>
+</div><div class="btn-row"><button class="btn-primary" onclick="runWillRun()">Check It</button></div></div>
+<div class="card"><div class="section-title">Result</div><div id="wrOut"><p class="muted">Enter the numbers and press <strong>Check It</strong>.</p></div>
+<div class="warn-box"><h4>Starting surge is the usual surprise</h4><p>Refrigerators, freezers, pumps, air conditioners, and power tools can draw several times their running watts for a fraction of a second. If the starting surge plus everything else running exceeds the surge rating, the inverter shuts off even though the running watts look small.</p></div></div></div>
+</div>
+
+<!-- RUNTIME & CPAP -->
+<div id="tab-runtime" class="tab-panel">
+<div class="grid-2"><div class="card"><div class="section-title">Runtime calculator</div>
+<div class="form-grid" style="margin-top:6px">
+<div class="input-wrap"><label for="rtCap">Rated capacity (Wh)</label><input id="rtCap" type="number" value="1024"></div>
+<div class="input-wrap"><label for="rtW">Average watts of the load</label><input id="rtW" type="number" value="50"></div>
+<div class="input-wrap"><label for="rtType">Output used</label><select id="rtType"><option value="0.85">AC outlets (about 85% usable)</option><option value="0.9">DC / USB (about 90% usable)</option></select></div>
+<div class="input-wrap"><label for="rtHealth">Battery health (% of original capacity)</label><input id="rtHealth" type="number" value="100" min="10" max="100"></div>
+<div class="input-wrap"><label for="rtCold">Temperature</label><select id="rtCold"><option value="1">Room temperature</option><option value="0.9">Cool room or garage (about &minus;10%)</option><option value="0.8">Cold, near freezing (about &minus;20%)</option></select></div>
+</div><div class="btn-row"><button class="btn-primary" onclick="runRuntime()">Calculate Runtime</button></div>
+<div class="result-box" id="rtResult"><h3>Estimated runtime</h3><div class="result-grid"><div class="result-item"><span class="label">Usable energy</span><span class="value" id="rtUse">&mdash;</span><span class="sub" id="rtUseSub"></span></div><div class="result-item"><span class="label">Runtime</span><span class="value" id="rtHours">&mdash;</span><span class="sub" id="rtHoursSub"></span></div></div></div></div>
+<div class="card"><div class="section-title">CPAP night planner</div><p class="muted">Measure your own machine at your settings. Heated humidifiers and heated tubes can double or triple consumption.</p>
+<div class="form-grid" style="margin-top:12px">
+<div class="input-wrap"><label for="cpMode">CPAP mode</label><select id="cpMode" onchange="cpPreset()"><option value="40">No humidifier (about 40 W)</option><option value="95">Heated humidifier + tube (about 95 W)</option><option value="custom">Custom (enter watts)</option></select></div>
+<div class="input-wrap"><label for="cpW">Watts</label><input id="cpW" type="number" value="40"></div>
+<div class="input-wrap"><label for="cpHours">Hours per night</label><input id="cpHours" type="number" step="0.5" value="8"></div>
+<div class="input-wrap"><label for="cpNights">Nights to cover</label><input id="cpNights" type="number" value="3"></div>
+<div class="input-wrap"><label for="cpPath">Power path</label><select id="cpPath"><option value="0.85">AC adapter from outlet</option><option value="0.9" selected>DC cord from 12 V output</option></select></div>
+<div class="input-wrap"><label for="cpCap">Your power station (Wh)</label><input id="cpCap" type="number" value="1024"></div>
+</div><div class="btn-row"><button class="btn-primary" onclick="runCpap()">Plan CPAP Nights</button></div>
+<div class="result-box" id="cpResult"><h3>CPAP plan</h3><div class="result-grid"><div class="result-item"><span class="label">Energy per night</span><span class="value" id="cpNight">&mdash;</span></div><div class="result-item"><span class="label">Nights on your unit</span><span class="value" id="cpOn">&mdash;</span><span class="sub" id="cpOnSub"></span></div><div class="result-item"><span class="label">Capacity for your goal</span><span class="value" id="cpNeed">&mdash;</span><span class="sub">Includes a 20% safety margin</span></div><div class="result-item"><span class="label">Verdict</span><span class="value" id="cpVerdict">&mdash;</span></div></div><div class="alert-list" id="cpAlerts"></div></div>
+</div></div></div>
+
+<!-- RECHARGE -->
+<div id="tab-recharge" class="tab-panel">
+<div class="grid-2"><div class="card"><div class="section-title">Recharge planner</div><p class="muted">How long does the battery last, and how much daily charging keeps you going? Planning factors from the book: 90 percent charging efficiency; real solar output about 70 percent of the panel rating during peak sun.</p>
+<div class="form-grid" style="margin-top:12px">
+<div class="input-wrap"><label for="rcNeed">Daily need (Wh)</label><input id="rcNeed" type="number" value="2505"></div>
+<div class="input-wrap"><label for="rcCap">Rated capacity (Wh)</label><input id="rcCap" type="number" value="2048"></div>
+<div class="input-wrap"><label for="rcGenW">Generator charging power (W)</label><input id="rcGenW" type="number" value="1200"></div>
+<div class="input-wrap"><label for="rcGenH">Generator hours per day</label><input id="rcGenH" type="number" step="0.5" value="2.5"></div>
+<div class="input-wrap"><label for="rcFuel">Fuel use while charging (gal/h)</label><input id="rcFuel" type="number" step="0.05" value="0.25"></div>
+<div class="input-wrap"><label for="rcSolarW">Solar panels (rated W)</label><input id="rcSolarW" type="number" value="0"></div>
+<div class="input-wrap"><label for="rcSeason">Sun</label><select id="rcSeason"><option value="5">Sunny summer (5 peak sun hours)</option><option value="4">Spring / fall (4)</option><option value="2.5">Clear winter (2.5)</option><option value="1">Heavy overcast (about 1)</option></select></div>
+<div class="input-wrap"><label for="rcCarW">Vehicle charging (W)</label><input id="rcCarW" type="number" value="0"></div>
+<div class="input-wrap"><label for="rcCarH">Hours of driving per day</label><input id="rcCarH" type="number" step="0.5" value="0"></div>
+</div><div class="btn-row"><button class="btn-primary" onclick="runRecharge()">Plan Recharge</button></div></div>
+<div class="card"><div class="section-title">Daily balance</div><div id="rcOut"><p class="muted">Press <strong>Plan Recharge</strong> to see the daily energy in versus out.</p></div></div></div>
+</div>
+
+<!-- SIM -->
+<div id="tab-sim" class="tab-panel">
+<div class="card"><div class="section-title">Seven-day outage simulator</div><p class="muted">Set each day&rsquo;s weather (Storm: panels stored, no solar; Overcast: about 1 peak sun hour; Partly sunny: 3; Winter sun: 2.5; Sunny: 5), need, and generator hours. The simulator adds generator and solar energy, subtracts the day&rsquo;s need, and shows the battery at the end of each day (simplified daily balance, starting full).</p>
+<div class="form-grid-3" style="margin-top:12px">
+<div class="input-wrap"><label for="smCap">Rated capacity (Wh)</label><input id="smCap" type="number" value="2048"></div>
+<div class="input-wrap"><label for="smGenW">Generator charging power (W)</label><input id="smGenW" type="number" value="1200"></div>
+<div class="input-wrap"><label for="smSolarW">Solar panels (rated W)</label><input id="smSolarW" type="number" value="800"></div>
+</div>
+<div class="table-scroll"><table class="sim-table"><thead><tr><th>Day</th><th>Weather</th><th>Need (Wh)</th><th>Generator (h)</th></tr></thead><tbody id="simBody"></tbody></table></div>
+<div class="btn-row"><button class="btn-primary" onclick="runSim()">Run Simulation</button><button class="btn-secondary" onclick="simExample()">Load Storm-Week Example</button></div>
+<div class="chart-wrap" id="simChart" style="display:none"></div><div id="simOut"></div></div>
+</div>
+
+<!-- PANELS -->
+<div id="tab-panels" class="tab-panel">
+<div class="grid-2"><div class="card"><div class="section-title">Panel compatibility check</div><p class="muted">Copy the four numbers from the panel label and the solar input limits from your power station&rsquo;s specification sheet.</p>
+<div class="form-grid" style="margin-top:12px">
+<div class="input-wrap"><label for="pnW">Panel rated power (W)</label><input id="pnW" type="number" value="100"></div>
+<div class="input-wrap"><label for="pnVoc">Panel Voc (V)</label><input id="pnVoc" type="number" step="0.1" value="24"></div>
+<div class="input-wrap"><label for="pnVmp">Panel Vmp (V)</label><input id="pnVmp" type="number" step="0.1" value="20"></div>
+<div class="input-wrap"><label for="pnIsc">Panel Isc (A)</label><input id="pnIsc" type="number" step="0.1" value="5.5"></div>
+<div class="input-wrap"><label for="pnSeries">Panels in series</label><input id="pnSeries" type="number" min="1" value="2"></div>
+<div class="input-wrap"><label for="pnPar">Strings in parallel</label><input id="pnPar" type="number" min="1" value="1"></div>
+<div class="input-wrap"><label for="pnMinV">Unit minimum solar voltage (V)</label><input id="pnMinV" type="number" value="12"></div>
+<div class="input-wrap"><label for="pnMaxV">Unit maximum solar voltage (V)</label><input id="pnMaxV" type="number" value="60"></div>
+<div class="input-wrap"><label for="pnMaxA">Unit maximum solar current (A)</label><input id="pnMaxA" type="number" step="0.5" value="15"></div>
+<div class="input-wrap"><label for="pnMaxW">Unit maximum solar input (W)</label><input id="pnMaxW" type="number" value="500"></div>
+<div class="input-wrap"><label for="pnCold">Coldest morning</label><select id="pnCold"><option value="1.05">Mild (+5% voltage)</option><option value="1.10" selected>Below freezing (+10%)</option><option value="1.15">Very cold (+15%)</option></select></div>
+</div><div class="btn-row"><button class="btn-primary" onclick="runPanels()">Check Panels</button></div></div>
+<div class="card"><div class="section-title">Result</div><div id="pnOut"><p class="muted">Press <strong>Check Panels</strong>.</p></div><div class="note-box"><h4>Series adds volts, parallel adds amps</h4><p>The voltage limit is the one that must never be exceeded, even on the coldest morning. Current above the limit is clipped by many units, but only the manual can confirm it. Check polarity with a meter before connecting.</p></div></div></div>
+</div>
+
+<!-- COMFORT -->
+<div id="tab-comfort" class="tab-panel">
+<div class="grid-2"><div class="card"><div class="section-title">Heat &amp; cold planner</div><p class="muted">Warm or cool the person first, then the room. Compare what one night costs with what your battery can give.</p>
+<div class="form-grid" style="margin-top:12px">
+<div class="input-wrap"><label for="cfSeason">Season</label><select id="cfSeason" onchange="cfFill()"><option value="winter">Winter outage</option><option value="summer">Summer outage</option></select></div>
+<div class="input-wrap"><label for="cfCap">Rated capacity (Wh)</label><input id="cfCap" type="number" value="2048"></div>
+<div class="input-wrap"><label for="cfHours">Hours (night length)</label><input id="cfHours" type="number" value="8"></div>
+<div class="input-wrap"><label for="cfOther">Other overnight loads (Wh)</label><input id="cfOther" type="number" value="720"></div>
+</div><div class="btn-row"><button class="btn-primary" onclick="runComfort()">Compare Options</button></div>
+<div class="warn-box"><h4>Never heat a home with fuel-burning outdoor equipment</h4><p>Gas ovens, grills, camp stoves, outdoor heaters, and generators must never be used for indoor heat. Any fuel-burning heater needs a working carbon monoxide alarm. Space heaters stay at least three feet from anything that can burn.</p></div></div>
+<div class="card"><div class="section-title">One night, option by option</div><div id="cfOut"><p class="muted">Press <strong>Compare Options</strong>.</p></div></div></div>
+</div>
+
+<!-- COMPARE -->
+<div id="tab-compare" class="tab-panel">
+<div class="card"><div class="section-title">Compare two power stations</div><p class="muted">Use the specification sheets. Lifetime cost divides the price by the energy the battery can deliver over its rated cycles.</p>
+<div class="grid-2" style="margin-top:12px"><div><div class="sub-title">Unit A</div><div class="form-grid">
+<div class="input-wrap"><label for="caName">Name</label><input id="caName" type="text" value="Unit A"></div>
+<div class="input-wrap"><label for="caPrice">Price ($)</label><input id="caPrice" type="number" value="999"></div>
+<div class="input-wrap"><label for="caWh">Rated capacity (Wh)</label><input id="caWh" type="number" value="2048"></div>
+<div class="input-wrap"><label for="caChem">Chemistry</label><select id="caChem"><option value="lfp">LiFePO4 (LFP)</option><option value="nmc">NMC</option></select></div>
+<div class="input-wrap"><label for="caCycles">Rated cycles</label><input id="caCycles" type="number" value="3000"></div>
+<div class="input-wrap"><label for="caCont">Continuous output (W)</label><input id="caCont" type="number" value="2400"></div>
+<div class="input-wrap"><label for="caSurge">Surge (W)</label><input id="caSurge" type="number" value="4800"></div>
+<div class="input-wrap"><label for="caUps">UPS switchover (ms, 0 if none)</label><input id="caUps" type="number" value="20"></div>
+<div class="input-wrap"><label for="caAcIn">AC charging (W)</label><input id="caAcIn" type="number" value="1800"></div>
+<div class="input-wrap"><label for="caSolarIn">Solar input (W)</label><input id="caSolarIn" type="number" value="1000"></div>
+<div class="input-wrap"><label for="caUl">UL 2743 listed?</label><select id="caUl"><option value="yes">Yes</option><option value="no">No / unknown</option></select></div>
+<div class="input-wrap"><label for="caWarr">Warranty (years)</label><input id="caWarr" type="number" value="5"></div>
+</div></div><div><div class="sub-title">Unit B</div><div class="form-grid">
+<div class="input-wrap"><label for="cbName">Name</label><input id="cbName" type="text" value="Unit B"></div>
+<div class="input-wrap"><label for="cbPrice">Price ($)</label><input id="cbPrice" type="number" value="399"></div>
+<div class="input-wrap"><label for="cbWh">Rated capacity (Wh)</label><input id="cbWh" type="number" value="1000"></div>
+<div class="input-wrap"><label for="cbChem">Chemistry</label><select id="cbChem"><option value="lfp">LiFePO4 (LFP)</option><option value="nmc" selected>NMC</option></select></div>
+<div class="input-wrap"><label for="cbCycles">Rated cycles</label><input id="cbCycles" type="number" value="600"></div>
+<div class="input-wrap"><label for="cbCont">Continuous output (W)</label><input id="cbCont" type="number" value="1000"></div>
+<div class="input-wrap"><label for="cbSurge">Surge (W)</label><input id="cbSurge" type="number" value="2000"></div>
+<div class="input-wrap"><label for="cbUps">UPS switchover (ms, 0 if none)</label><input id="cbUps" type="number" value="0"></div>
+<div class="input-wrap"><label for="cbAcIn">AC charging (W)</label><input id="cbAcIn" type="number" value="500"></div>
+<div class="input-wrap"><label for="cbSolarIn">Solar input (W)</label><input id="cbSolarIn" type="number" value="200"></div>
+<div class="input-wrap"><label for="cbUl">UL 2743 listed?</label><select id="cbUl"><option value="yes">Yes</option><option value="no" selected>No / unknown</option></select></div>
+<div class="input-wrap"><label for="cbWarr">Warranty (years)</label><input id="cbWarr" type="number" value="2"></div>
+</div></div></div>
+<div class="btn-row"><button class="btn-primary" onclick="runCompare()">Compare Units</button></div>
+<div id="cmpOut"></div></div>
+</div>
+
+<!-- BRIEF -->
+<div id="tab-brief" class="tab-panel">
+<div class="card"><div class="section-title">Outage Plan generator</div><p class="muted">Collects your results into one plan you can print, keep with the power station, or share with family. Run the other modules first for a complete plan.</p>
+<div class="form-grid" style="margin-top:12px">
+<div class="input-wrap"><label for="bfName">Household / plan name</label><input id="bfName" type="text" value="Our home outage plan"></div>
+<div class="input-wrap"><label for="bfRisk">Main outage risk</label><select id="bfRisk"><option>Storms and hurricanes</option><option>Winter storms and ice</option><option>Heat waves and rolling blackouts</option><option>Wildfire-season shutoffs</option><option>Floods or earthquakes</option><option>General / mixed</option></select></div>
+<div class="input-wrap"><label for="bfPeople">People in the household</label><input id="bfPeople" type="number" value="4"></div>
+<div class="input-wrap"><label for="bfMedical">Medical devices or medicines</label><input id="bfMedical" type="text" value="CPAP"></div>
+<div class="input-wrap"><label for="bfContact">Out-of-area contact</label><input id="bfContact" type="text" value=""></div>
+<div class="input-wrap"><label for="bfNotes">Notes (generator location, shelter, pets)</label><input id="bfNotes" type="text" value=""></div>
+</div>
+<div class="btn-row"><button class="btn-primary" onclick="buildBrief(true)">Generate Plan</button><button class="btn-secondary" onclick="copyBrief()">Copy</button><button class="btn-secondary" onclick="downloadBrief()">Download .txt</button></div>
+<div class="brief-box"><div class="input-wrap"><label for="bfOutput">Generated outage plan</label><textarea id="bfOutput" spellcheck="false"></textarea></div></div>
+</div></div>
+
+<div class="footer"><p><strong>POWER STATION NAVIGATOR</strong> &mdash; Portable Power Station &amp; Solar Generator Bible Toolkit</p><p>Load audit &bull; sizing &bull; will-it-run &bull; runtime &amp; CPAP &bull; recharge &bull; outage simulator &bull; panel check &bull; heat &amp; cold &bull; unit comparison &bull; exportable outage plan</p><p class="disclaimer">Planning tool for education. It does not replace equipment manuals, electrical codes, a licensed electrician for home connections, or medical advice. Never run a generator indoors, in a garage, or near openings. Works offline; your data stays in this browser.</p></div>
+</div>
+<div id="detail-view"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var STORAGE_KEY='psn_state_v1';
+var LIBRARY=[
+{n:'Refrigerator (Energy Star)',w:160,s:1200,h:24,d:31.25,t:'ac',tier:'E',pk:true},
+{n:'Smaller refrigerator (apartment)',w:130,s:1200,h:24,d:20.84,t:'ac',tier:'E',pk:true},
+{n:'Chest freezer',w:100,s:1200,h:24,d:35,t:'ac',tier:'E',pk:true},
+{n:'Wi-Fi router and modem',w:15,s:15,h:24,d:100,t:'ac',tier:'E',pk:true},
+{n:'LED lights (4 x 10 W)',w:40,s:40,h:5,d:100,t:'ac',tier:'I',pk:true},
+{n:'Phone charging (2 phones)',w:10,s:10,h:3,d:100,t:'dc',tier:'E',pk:false},
+{n:'Laptop on USB-C',w:40,s:40,h:8,d:100,t:'dc',tier:'I',pk:true},
+{n:'CPAP, no humidifier',w:40,s:40,h:8,d:100,t:'dc',tier:'E',pk:true},
+{n:'CPAP with heated humidifier and tube',w:95,s:95,h:8,d:100,t:'dc',tier:'E',pk:true},
+{n:'Oxygen concentrator, stationary (start: check manual)',w:350,s:700,h:24,d:100,t:'ac',tier:'E',pk:true},
+{n:'Sump pump, 1/3 HP (storm day)',w:800,s:1300,h:1,d:100,t:'ac',tier:'E',pk:true},
+{n:'Sump pump, 1/2 HP (storm day)',w:1050,s:2150,h:1,d:100,t:'ac',tier:'E',pk:true},
+{n:'Well pump, 1/2 HP (often 240 V)',w:1000,s:2000,h:1,d:100,t:'ac',tier:'E',pk:true},
+{n:'Furnace blower, older 1/3 HP',w:700,s:1400,h:8,d:100,t:'ac',tier:'I',pk:true},
+{n:'Furnace blower, variable-speed',w:300,s:300,h:8,d:100,t:'ac',tier:'I',pk:true},
+{n:'Box fan',w:75,s:75,h:8,d:100,t:'ac',tier:'C',pk:true},
+{n:'Small DC / USB fan',w:10,s:10,h:8,d:100,t:'dc',tier:'C',pk:true},
+{n:'Heated blanket (average draw)',w:60,s:60,h:8,d:100,t:'ac',tier:'C',pk:true},
+{n:'Window AC 5,000 BTU (start: check nameplate)',w:450,s:1350,h:8,d:50,t:'ac',tier:'C',pk:true},
+{n:'12 V compressor cooler',w:30,s:30,h:24,d:100,t:'dc',tier:'E',pk:true},
+{n:'Satellite internet dish',w:60,s:60,h:8,d:100,t:'ac',tier:'I',pk:true},
+{n:'LED television',w:100,s:100,h:4,d:100,t:'ac',tier:'C',pk:false},
+{n:'Microwave, 1,000 W cooking power',w:1500,s:1500,h:0.25,d:100,t:'ac',tier:'C',pk:false},
+{n:'Electric kettle',w:1500,s:1500,h:0.1,d:100,t:'ac',tier:'C',pk:false},
+{n:'Slow cooker on low',w:150,s:150,h:6,d:100,t:'ac',tier:'C',pk:false},
+{n:'Garage door opener, 1/2 HP',w:720,s:1420,h:0.05,d:100,t:'ac',tier:'C',pk:false},
+{n:'Space heater (not practical on battery)',w:1500,s:1500,h:4,d:100,t:'ac',tier:'C',pk:false}
+];
+function L(name,over){for(var i=0;i<LIBRARY.length;i++){if(LIBRARY[i].n===name){var o={};for(var k in LIBRARY[i])o[k]=LIBRARY[i][k];if(over)for(var j in over)o[j]=over[j];return o}}throw new Error('missing '+name)}
+var PRESETS=[
+{id:'storm',icon:'&#9928;&#65039;',name:'Storm day, family home',desc:'Refrigerator, router, lights, phones, 1/3 HP sump pump, CPAP. About 2,910 Wh a day.',rows:function(){return[L('Refrigerator (Energy Star)'),L('Wi-Fi router and modem'),L('LED lights (4 x 10 W)'),L('Phone charging (2 phones)'),L('Sump pump, 1/3 HP (storm day)'),L('CPAP, no humidifier',{t:'ac'})]},days:1,rech:'gen'},
+{id:'fridge',icon:'&#129482;',name:'Fridge + internet backup',desc:'The essentials most homes need first: food cold, router on, lights, phones.',rows:function(){return[L('Refrigerator (Energy Star)'),L('Wi-Fi router and modem'),L('LED lights (4 x 10 W)'),L('Phone charging (2 phones)')]},days:1,rech:'solar'},
+{id:'cpap',icon:'&#128168;',name:'CPAP nights',desc:'One CPAP on its DC cord plus phone charging. Size for several nights.',rows:function(){return[L('CPAP, no humidifier'),L('Phone charging (2 phones)')]},days:3,rech:'none'},
+{id:'apartment',icon:'&#127970;',name:'Apartment or renter',desc:'Smaller refrigerator on rotation, router, three rooms of light, laptop work. About 1,245 Wh.',rows:function(){return[L('Smaller refrigerator (apartment)'),L('Wi-Fi router and modem',{h:17}),L('LED lights (4 x 10 W)',{n:'LED lights (3 rooms)',w:30}),L('Laptop on USB-C',{h:4}),L('Phone charging (2 phones)')]},days:1,rech:'solar'},
+{id:'camp',icon:'&#9978;&#65039;',name:'Weekend car camping',desc:'12 V cooler, CPAP, small fan, camp lights, phones. About 1,215 Wh a day.',rows:function(){return[L('12 V compressor cooler'),L('CPAP, no humidifier'),L('Small DC / USB fan'),L('LED lights (4 x 10 W)',{n:'Camp lights',w:10,t:'dc'}),L('Phone charging (2 phones)',{n:'Phones and camera (3)',w:15})]},days:1,rech:'solar'},
+{id:'van',icon:'&#128656;',name:'Van office on the road',desc:'Laptop, hotspot, satellite internet, 12 V fridge, lights, roof fan. About 1,750 Wh.',rows:function(){return[L('Laptop on USB-C'),L('Wi-Fi router and modem',{n:'Hotspot or router',w:10,s:10,h:8,t:'dc'}),L('Satellite internet dish'),L('12 V compressor cooler',{n:'12 V compressor fridge',w:25}),L('LED lights (4 x 10 W)',{n:'LED lights',w:20,h:4,t:'dc'}),L('Small DC / USB fan',{n:'Roof vent fan',w:20}),L('Phone charging (2 phones)')]},days:1,rech:'both'},
+{id:'winter',icon:'&#10052;&#65039;',name:'Winter warm room',desc:'Two heated blankets, refrigerator, router, lights, phones. Heat the people, not the house.',rows:function(){return[L('Heated blanket (average draw)',{n:'Heated blankets (2)',w:120,s:120}),L('Refrigerator (Energy Star)'),L('Wi-Fi router and modem'),L('LED lights (4 x 10 W)'),L('Phone charging (2 phones)')]},days:2,rech:'gen'}
+];
+var LADDER=[
+{s:1,a:'List what must stay on',r:'Load Audit: medical devices, food, water, light, communication. Mark the essentials.'},
+{s:2,a:'Measure, do not guess',r:'Use nameplates or a plug-in meter. Refrigerators: measure a full day.'},
+{s:3,a:'Find the peak moment',r:'Running watts of everything on together, plus the starting surge of motors.'},
+{s:4,a:'Decide how long the battery must carry you',r:'One night, one day, or until a generator or the sun can recharge it.'},
+{s:5,a:'Size the unit with margin',r:'Navigator: capacity, continuous output, and surge, each with about 20% margin.'},
+{s:6,a:'Plan the recharge',r:'Recharge Planner and Outage Simulator: generator hours, solar, fuel.'},
+{s:7,a:'Check the details before buying',r:'Will It Run?, Panel Check, and Compare Units against real specification sheets.'},
+{s:8,a:'Write the plan and test it',r:'Outage Plan: print it, rehearse it on a normal day, and keep it with the unit.'}
+];
+var PATHS=[
+{id:1,icon:'&#129482;',name:'Keep food and medicine cold',desc:'Refrigerators, freezers, insulin and other refrigerated medicines.',
+causes:[{r:1,n:'Using the label maximum instead of the real daily energy',f:'A refrigerator that draws 160 W while running averages about 50 W because it cycles. Measure a full day with a plug-in meter; about 1,200 Wh a day is typical for an Energy Star model.'},{r:2,n:'Forgetting the starting surge',f:'Compressors draw several times their running watts for a fraction of a second. Check the unit&rsquo;s surge rating against the starting watts plus everything else running.'},{r:3,n:'Opening the door too often',f:'A closed refrigerator keeps food safe for about 4 hours, a full freezer about 48 (USDA). Group door openings and keep thermometers inside.'},{r:4,n:'No plan for medicines',f:'Know your medicine&rsquo;s temperature limits from its label. Keep a cooler and ice packs ready for refrigerated medicines.'}],
+seq:['Measure the refrigerator over 24 hours','Run Will It Run? with its starting watts','Plan a rotation (on and off periods) if the battery is small','Add recharge so the cold chain survives day two'],
+dont:['A unit whose surge is below the compressor start','Modified sine wave inverters for compressors','Leaving the freezer half empty in storm season'],
+mistake:'Sizing for the running watts only. The compressor start is what trips the inverter.'},
+{id:2,icon:'&#128168;',name:'CPAP or medical device',desc:'Nights of breathing support, oxygen, and other electricity-dependent equipment.',
+causes:[{r:1,n:'Running the heated humidifier on battery',f:'A CPAP without humidifier uses about 40 W; with heated humidifier and tube about 95 W or more. Ask your clinician whether dry air is acceptable for a few nights.'},{r:2,n:'Using the AC adapter instead of the DC cord',f:'The manufacturer&rsquo;s DC cord avoids inverter losses and adds runtime. Buy it before you need it.'},{r:3,n:'No backup for oxygen',f:'A stationary concentrator is one of the largest loads in a home. Batteries buy hours, not days: plan backup cylinders with your supplier.'},{r:4,n:'Not testing a full night',f:'Run the device from the power station for a whole night at your settings and note the battery drop.'}],
+seq:['Measure one night at your settings','Use the DC cord where available','Plan nights needed plus a 20% margin','Register with your utility&rsquo;s medical program','Write the trigger for leaving home'],
+dont:['Uncertified adapters or spliced cords','Relying on one charge for a multi-day outage'],
+mistake:'Assuming the label watts. Measure your machine; humidification changes everything.'},
+{id:3,icon:'&#127783;&#65039;',name:'Sump pump in a storm',desc:'Basements, heavy rain, and a pump that cycles exactly when the power fails.',
+causes:[{r:1,n:'Ignoring the pump&rsquo;s starting surge',f:'A 1/3 HP pump runs at about 800 W and needs about 1,300 W to start; a 1/2 HP pump about 1,050 W and 2,150 W.'},{r:2,n:'Underestimating how often it cycles',f:'In heavy rain a pump can run every few minutes. Daily energy can climb from a few hundred to over 2,000 Wh.'},{r:3,n:'Extension cord too thin',f:'Use a heavy-duty cord rated for the pump&rsquo;s current, as short as practical.'}],
+seq:['Find the pump&rsquo;s horsepower and nameplate','Check surge on Will It Run?','Plan daily energy for the wettest day','Add generator charging for long storms'],
+dont:['Light-duty extension cords','Running the pump through a power strip'],
+mistake:'Planning for a dry day. The pump matters most on the wettest day.'},
+{id:4,icon:'&#128688;',name:'Well pump and 240 V loads',desc:'Deep well pumps, dryers, central air: the loads most portable units cannot run.',
+causes:[{r:1,n:'Assuming any unit can run a well pump',f:'Many submersible pumps need 240 V. That requires a unit with true 240 V output, two linked units, or a generator.'},{r:2,n:'Hard-wired pump, no safe connection',f:'Never improvise a connection to hard-wired equipment. A transfer switch or inlet installed by a licensed electrician is the safe path.'},{r:3,n:'No stored water',f:'Store at least 1 gallon per person per day (Ready.gov) so the pump only refills tanks in planned sessions.'}],
+seq:['Read the pump nameplate: volts, horsepower','Ask an electrician about a transfer switch or inlet','Store water','Run the pump in short planned sessions'],
+dont:['Double-male cords (backfeeding)','Small 120 V units for 240 V pumps'],
+mistake:'Discovering the pump is 240 V during the outage.'},
+{id:5,icon:'&#127970;',name:'Apartment or renter',desc:'No permanent wiring, limited space, often no generator allowed.',
+causes:[{r:1,n:'Buying more capacity than you can recharge',f:'A 1,000&ndash;1,500 Wh unit with one 100&ndash;200 W folding panel covers most apartment days.'},{r:2,n:'No place to store it safely',f:'A closet near the kitchen, off the floor, with ventilation.'},{r:3,n:'Relying on a generator you cannot use',f:'Many buildings forbid fuel generators. Plan solar or a charge at a library or community center.'}],
+seq:['Audit the apartment day (about 1,245 Wh in the example)','Pick a mid-size LFP unit with UPS mode','Add one folding panel','Plan short refrigerator rotations'],
+dont:['Fuel generators on balconies','Charging the unit unattended on a bed or carpet'],
+mistake:'Treating the apartment like a house. Small, efficient, and rechargeable wins.'},
+{id:6,icon:'&#9981;',name:'Generator + battery hybrid',desc:'A few hours of generator charging a day can carry a battery through a long outage.',
+causes:[{r:1,n:'Running the generator all day',f:'A 2,000 W-class inverter generator at light load uses about 2.9 gallons a day; running about 2 hours to recharge uses about 0.5 gallon.'},{r:2,n:'Unstable power from a conventional generator',f:'Use an inverter generator for clean power and lower the power station&rsquo;s charging setting if charging stops.'},{r:3,n:'Unsafe placement',f:'At least 20 feet from doors, windows, and vents (CDC), exhaust away from the house, carbon monoxide alarms inside.'}],
+seq:['Find the daily need','Size the charging window on the Recharge Planner','Plan fuel for the week','Test the generator before the season'],
+dont:['Generators in garages or near windows','Storing fuel in the living space'],
+mistake:'Treating the generator as the main power source instead of the charger.'},
+{id:7,icon:'&#9728;&#65039;',name:'Solar recharge',desc:'Portable panels that refill the battery for free once the storm passes.',
+causes:[{r:1,n:'Expecting the label watts',f:'Plan on about 70% of the panel rating in good sun and 90% charging efficiency: 200 W of panels adds about 630 Wh on a 5-peak-sun-hour day.'},{r:2,n:'Exceeding the input voltage',f:'Series panels add volts; cold mornings add about 10%. Check on Panel Check before connecting.'},{r:3,n:'Planning on sun during the storm',f:'Heavy overcast often gives 10&ndash;25% of normal output. Solar takes over after the storm.'}],
+seq:['Match panels to the unit&rsquo;s solar input','Check voltage with the cold margin','Plan winter and cloudy days','Store panels indoors during high winds'],
+dont:['Panels whose cold Voc exceeds the input limit','Unknown adapters without polarity checks'],
+mistake:'Sizing solar for a sunny summer day and expecting it in a winter storm.'},
+{id:8,icon:'&#127777;&#65039;',name:'Heat waves and cold snaps',desc:'Staying safe when the temperature, not the darkness, is the danger.',
+causes:[{r:1,n:'Trying to heat or cool the whole house',f:'Pick one small comfort room. Personal devices (heated blankets, fans) use a fraction of the energy of room devices.'},{r:2,n:'Space heaters on battery',f:'A 1,500 W heater empties a 2,048 Wh unit in about an hour.'},{r:3,n:'Fuel-burning heat indoors',f:'Never use outdoor heaters, grills, ovens, or generators for heat. Carbon monoxide alarms are mandatory with any fuel-burning heater.'}],
+seq:['Choose the comfort room','Compare options on Heat &amp; Cold','Run room devices only while recharging','Know when to leave for a cooling or warming center'],
+dont:['Space heaters on extension cords','Portable AC on a small unit'],
+mistake:'Measuring comfort in room temperature instead of body temperature.'},
+{id:9,icon:'&#128268;',name:'Connecting to the home',desc:'Transfer switches, inlet boxes, and smart panels: the safe way to power circuits.',
+causes:[{r:1,n:'Backfeeding through an outlet',f:'Double-male cords can electrocute utility workers and start fires. Only listed transfer equipment is safe (NEC Article 702).'},{r:2,n:'Choosing circuits without a load list',f:'Pick circuits from your Load Audit: refrigerator, furnace blower, sump pump, a few outlets.'},{r:3,n:'Skipping the permit',f:'A licensed electrician, permit, and inspection protect your safety and your insurance.'}],
+seq:['Make the Load Audit','Ask an electrician for a transfer switch or interlock with inlet','Print the switchover procedure','Test it before storm season'],
+dont:['Double-male cords','DIY panel work without permit'],
+mistake:'Treating a home connection as an extension-cord project.'},
+{id:10,icon:'&#128656;',name:'Camping, RV, and van',desc:'Coolers, CPAPs, mobile offices, and power far from an outlet.',
+causes:[{r:1,n:'Underestimating the cooler',f:'A 12 V compressor cooler averages roughly 20&ndash;45 W in warm weather: several hundred Wh a day.'},{r:2,n:'Slow 12 V socket charging',f:'Most sockets give about 100&ndash;120 W. An alternator (DC-DC) charger adds several hundred watts while driving.'},{r:3,n:'Heat in parked vehicles',f:'Never leave the unit in a hot parked car; batteries age fast in heat.'}],
+seq:['Audit a full camp or work day','Pre-cool the cooler at home','Plan panels and driving charge','Secure the unit before driving'],
+dont:['Idling the engine to charge','Fuel heaters in tents'],
+mistake:'Packing the biggest unit instead of the right recharge plan.'}
+];
+
+var RESULTS={};
+function $(id){return document.getElementById(id)}
+function num(id){var v=parseFloat(String($(id).value).replace(/,/g,''));return isFinite(v)?v:0}
+function fmt(n,d){if(!isFinite(n))return '—';var p=Math.pow(10,d||0);var v=Math.round(n*p)/p;return v.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function r10(n){return Math.round(n/10)*10}
+function r100(n){return Math.round(n/100)*100}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(msg){var t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display='none'},2600)}
+function alerts(list){var h='';for(var i=0;i<list.length;i++)h+='<div class="alert '+list[i][0]+'">'+list[i][1]+'</div>';return h}
+function row(st,title,text){var cls=st==='PASS'?'pass':(st==='FAIL'?'fail':'na');return '<div class="check-row"><span class="st '+cls+'">'+st+'</span><div class="ct"><strong>'+title+'</strong><span>'+text+'</span></div></div>'}
+function item(label,value,sub){return '<div class="result-item"><span class="label">'+label+'</span><span class="value">'+value+'</span>'+(sub?'<span class="sub">'+sub+'</span>':'')+'</div>'}
+
+/* NAVIGATION */
+function openTab(name,btn){var panels=document.querySelectorAll('.tab-panel');for(var i=0;i<panels.length;i++)panels[i].classList.remove('active');var tabs=document.querySelectorAll('.tab');for(var j=0;j<tabs.length;j++)tabs[j].classList.remove('active');$('tab-'+name).classList.add('active');if(!btn)btn=document.querySelector('.tab[data-tab="'+name+'"]');if(btn)btn.classList.add('active');if(name==='brief'&&!$('bfOutput').value)buildBrief(false);var tb=$('tabBar'),hd=document.querySelector('.header');var top=tb.getBoundingClientRect().top+window.pageYOffset-(hd?hd.offsetHeight:0)-8;if(window.pageYOffset>top)window.scrollTo(0,Math.max(0,top))}
+function toggleLadder(){$('ladderToggle').classList.toggle('open');$('ladderContent').classList.toggle('open')}
+function goHome(){$('home-view').classList.add('active');$('detail-view').classList.remove('active');$('btnBack').style.display='none';window.scrollTo(0,0)}
+function selectPath(id){var p=null;for(var i=0;i<PATHS.length;i++)if(PATHS[i].id===id)p=PATHS[i];if(!p)return;renderDetail(p);$('home-view').classList.remove('active');$('detail-view').classList.add('active');$('btnBack').style.display='block';window.scrollTo(0,0)}
+function renderDetail(p){var h='<div class="detail-header"><div class="detail-icon">'+p.icon+'</div><div><div class="detail-title">'+p.name+'</div><div class="detail-desc">'+p.desc+'</div></div></div>';
+h+='<div class="block-title">MOST LIKELY FAILURE POINTS (most likely first):</div>';
+for(var i=0;i<p.causes.length;i++){var c=p.causes[i];var cls=c.r<=1?'high':(c.r<=2?'mid':'low');h+='<div class="cause-card"><button class="cause-header" onclick="toggleCause('+c.r+')"><div class="cause-rank '+cls+'">'+c.r+'</div><div class="cause-name">'+c.n+'</div><div class="cause-arrow" data-rank="'+c.r+'">&#9660;</div></button><div class="cause-detail" data-rank="'+c.r+'"><div class="fix-box"><div class="fix-label">&rarr; Navigator guidance:</div><div class="fix-text">'+c.f+'</div></div></div></div>'}
+h+='<div class="fix-sequence"><h3>&#9989; PLAN IN THIS ORDER:</h3>';for(var j=0;j<p.seq.length;j++)h+='<div class="fix-step"><div class="fix-step-num">'+(j+1)+'.</div><div class="fix-step-text">'+p.seq[j]+'</div></div>';h+='</div>';
+h+='<div class="do-not-buy"><h3>&#128683; DO NOT DO OR BUY:</h3><div class="tag-list">';for(var k=0;k<p.dont.length;k++)h+='<span class="tag">'+p.dont[k]+'</span>';h+='</div></div>';
+h+='<div class="mistake-box"><h3>&#9888;&#65039; MOST COMMON MISTAKE</h3><p>'+p.mistake+'</p></div>';
+h+='<div class="related-box"><div class="related-title">Related paths</div><div class="related-links">';for(var m=0;m<PATHS.length;m++){if(PATHS[m].id!==p.id)h+='<button class="related-btn" onclick="selectPath('+PATHS[m].id+')">'+PATHS[m].icon+' <strong>'+PATHS[m].name+'</strong></button>'}h+='</div></div><button class="btn-home" onclick="goHome()">&larr; Back to all paths and tools</button>';
+$('detail-view').innerHTML=h}
+function toggleCause(r){var el=document.querySelector('.cause-detail[data-rank="'+r+'"]');var ar=document.querySelector('.cause-arrow[data-rank="'+r+'"]');if(!el)return;var open=el.classList.toggle('open');ar.style.transform=open?'rotate(180deg)':''}
+
+/* LOAD AUDIT */
+function rowHtml(o){o=o||{n:'',w:0,s:0,h:0,d:100,t:'ac',tier:'E',pk:true};
+return '<tr><td data-l="Appliance"><input type="text" class="a-n" value="'+esc(o.n)+'" aria-label="Appliance"></td><td data-l="Running W"><input type="number" class="a-w" value="'+o.w+'" min="0" aria-label="Running watts"></td><td data-l="Start W"><input type="number" class="a-s" value="'+o.s+'" min="0" aria-label="Starting watts"></td><td data-l="Hours / day"><input type="number" class="a-h" value="'+o.h+'" min="0" max="24" step="0.05" aria-label="Hours per day"></td><td data-l="Duty %"><input type="number" class="a-d" value="'+o.d+'" min="0" max="100" step="0.01" aria-label="Duty percent"></td><td data-l="Power"><select class="a-t" aria-label="Power type"><option value="ac"'+(o.t==='ac'?' selected':'')+'>AC</option><option value="dc"'+(o.t==='dc'?' selected':'')+'>DC/USB</option></select></td><td data-l="Tier"><select class="a-tier" aria-label="Tier"><option value="E"'+(o.tier==='E'?' selected':'')+'>Essential</option><option value="I"'+(o.tier==='I'?' selected':'')+'>Important</option><option value="C"'+(o.tier==='C'?' selected':'')+'>Comfort</option></select></td><td data-l="At peak?"><select class="a-pk" aria-label="Runs at peak"><option value="1"'+(o.pk!==false?' selected':'')+'>Yes</option><option value="0"'+(o.pk===false?' selected':'')+'>No</option></select></td><td data-l="Wh / day" class="a-wh" style="font-weight:700;white-space:nowrap">0</td><td data-l="Remove"><button class="mini-btn" onclick="removeLoadRow(this)" aria-label="Remove">&#10005; Remove</button></td></tr>'}
+function addLoadRow(o){var tb=$('auditBody');tb.insertAdjacentHTML('beforeend',rowHtml(o));var tr=tb.lastElementChild;var ins=tr.querySelectorAll('input,select');for(var i=0;i<ins.length;i++){ins[i].addEventListener('input',recalcAudit);ins[i].addEventListener('change',recalcAudit)}recalcAudit()}
+function removeLoadRow(b){var tr=b.closest('tr');tr.parentNode.removeChild(tr);recalcAudit()}
+function clearAudit(){$('auditBody').innerHTML='';recalcAudit()}
+function getAuditRows(){var out=[];var trs=$('auditBody').querySelectorAll('tr');for(var i=0;i<trs.length;i++){var t=trs[i];var g=function(c){return t.querySelector(c)};var w=parseFloat(g('.a-w').value)||0,s=parseFloat(g('.a-s').value)||0,h=parseFloat(g('.a-h').value)||0,d=parseFloat(g('.a-d').value);if(!isFinite(d))d=100;h=Math.min(Math.max(h,0),24);d=Math.min(Math.max(d,0),100);out.push({n:g('.a-n').value,w:w,s:Math.max(s,w),h:h,d:d,t:g('.a-t').value,tier:g('.a-tier').value,pk:g('.a-pk').value==='1',wh:w*h*d/100,tr:t})}return out}
+function auditTotals(){var rows=getAuditRows(),tot=0,ess=0,dc=0,run=0,start=0,tiers={E:0,I:0,C:0};for(var i=0;i<rows.length;i++){var r=rows[i];tot+=r.wh;tiers[r.tier]+=r.wh;if(r.tier==='E')ess+=r.wh;if(r.t==='dc')dc+=r.wh;if(r.pk){run+=r.w;start+=r.s}}return{rows:rows,total:tot,ess:ess,dc:dc,run:run,start:start,tiers:tiers}}
+function recalcAudit(){var a=auditTotals();for(var i=0;i<a.rows.length;i++)a.rows[i].tr.querySelector('.a-wh').textContent=fmt(a.rows[i].wh);$('auTotal').textContent=fmt(a.total)+' Wh';$('auEss').textContent=fmt(a.ess)+' Wh';$('auRun').textContent=fmt(a.run)+' W';$('auSurge').textContent=fmt(a.start)+' W';var mx=Math.max(1,a.total);var lab={E:'Essential',I:'Important',C:'Comfort'},col={E:'linear-gradient(90deg,#238636,#7ee787)',I:'linear-gradient(90deg,#1f6feb,#58a6ff)',C:'linear-gradient(90deg,#9e6a03,#f5b041)'};var h='';['E','I','C'].forEach(function(k){h+='<div class="bar-row"><label>'+lab[k]+' &mdash; '+fmt(a.tiers[k])+' Wh/day</label><div class="bar-track"><div class="bar" style="width:'+(a.tiers[k]/mx*100)+'%;background:'+col[k]+'"></div></div></div>'});$('tierChart').innerHTML=h;RESULTS.audit=a;return a}
+function seedAudit(){applyPreset('storm',true)}
+function addFromLibrary(sel){var i=parseInt(sel.value,10);if(isFinite(i)&&LIBRARY[i]){addLoadRow(LIBRARY[i]);toast('Added: '+LIBRARY[i].n)}sel.value=''}
+function applyPreset(id,silent){var p=null;for(var i=0;i<PRESETS.length;i++)if(PRESETS[i].id===id)p=PRESETS[i];if(!p)return;$('auditBody').innerHTML='';var rows=p.rows();for(var j=0;j<rows.length;j++)addLoadRow(rows[j]);$('szDays').value=p.days;$('szRecharge').value=p.rech;useAuditInSizing(false);runSizing();if(!silent)toast('Preset loaded: '+p.name+'. Edit the Load Audit with your own numbers.')}
+function useAuditInSizing(go){var a=recalcAudit();$('szDaily').value=Math.round(a.total);$('szDcShare').value=a.total>0?Math.round(a.dc/a.total*100):0;$('szRun').value=Math.round(a.run);$('szSurge').value=Math.round(a.start);if(go===true){openTab('navigator');runSizing();toast('Load Audit totals sent to the Navigator.')}}
+
+/* SIZING */
+function sizeClass(wh){if(wh<=500)return['Compact','250–500 Wh class: phones, lights, laptops, one CPAP night'];if(wh<=1500)return['Mid-size','about 1,000–1,500 Wh: refrigerator, router, CPAP for a day'];if(wh<=3600)return['Large','about 2,000–3,600 Wh: fridge, freezer, sump pump; multi-day with recharge'];return['Home backup','3,000–5,000+ Wh, expandable: several circuits via a transfer switch']}
+function runSizing(){var daily=num('szDaily'),dcs=Math.min(Math.max(num('szDcShare'),0),100)/100,run=num('szRun'),start=Math.max(num('szSurge'),run),days=Math.max(num('szDays'),0.25),m=parseFloat($('szMargin').value),rech=$('szRecharge').value,v240=$('szVolt').value==='yes';
+var usableNeed=daily*(1-dcs)/0.85+daily*dcs/0.9;var cap=usableNeed*days*m,cont=run*m,surge=start*m;var cls=sizeClass(cap);
+$('szCapOut').textContent='≈ '+fmt(r100(cap))+' Wh';$('szCapSub').textContent=fmt(daily)+' Wh/day × '+days+' day(s), usable share applied, × '+m+' margin';
+$('szContOut').textContent='≥ '+fmt(r10(cont))+' W';$('szContSub').textContent=fmt(run)+' W running at the peak moment × '+m;
+$('szSurgeOut').textContent='≥ '+fmt(r100(surge))+' W';$('szSurgeSub').textContent=fmt(start)+' W worst-case starting load × '+m;
+$('szClassOut').textContent=cls[0];$('szClassSub').textContent=cls[1];
+var perHour=daily/24,genH=daily/(1200*0.9),solarW=daily/(5*0.63),ref=2048*0.85;
+$('szSnap').innerHTML='<div class="snapshot"><h5>Battery only</h5><p>A 2,048 Wh unit (about '+fmt(ref)+' Wh usable) covers about <strong>'+fmt(ref/perHour,1)+' hours</strong> of this load.</p></div><div class="snapshot"><h5>Generator recharge</h5><p>At 1,200 W charging, about <strong>'+fmt(genH,1)+' hours a day</strong> replace one day of use.</p></div><div class="snapshot"><h5>Solar recharge</h5><p>About <strong>'+fmt(r10(solarW))+' W of panels</strong> replace one day of use on a 5-peak-sun-hour day.</p></div>';
+var al=[];if(cap>5000)al.push(['yellow','The requirement exceeds most portable units. Consider an expandable home-backup system, a smaller essential list, or a daily recharge plan.']);if(rech==='none'&&days<2)al.push(['yellow','Battery only: once the battery is empty there is no way to refill it. Add solar or a generator for outages longer than your planned days.']);if(rech==='solar')al.push(['blue','Solar rarely helps during the storm itself. Plan the first day or two on the battery, then let the sun take over.']);if(v240)al.push(['red','240 V loads need a unit with true 240 V output, two linked units with the maker&rsquo;s kit, or a generator, connected through a transfer switch installed by a licensed electrician.']);if(surge>cont*2.2)al.push(['yellow','The starting surge is much larger than the running load. Check the unit&rsquo;s surge rating carefully, or start motors one at a time.']);if(m<1.2)al.push(['yellow','A 10% margin leaves little room for battery aging, cold weather, or an extra load. 20% is the standard planning margin.']);if(!al.length)al.push(['blue','Consistent plan. Next: check each motor on Will It Run? and plan the recharge.']);$('szAlerts').innerHTML=alerts(al);
+$('szResult').classList.add('open');RESULTS.sizing={daily:daily,cap:cap,cont:cont,surge:surge,cls:cls[0],days:days,margin:m,rech:rech,v240:v240};return RESULTS.sizing}
+function resetSizing(){$('szDaily').value=2910;$('szDcShare').value=1;$('szRun').value=1055;$('szSurge').value=2595;$('szDays').value=1;$('szMargin').value='1.2';$('szRecharge').value='gen';$('szVolt').value='no';$('szResult').classList.remove('open');delete RESULTS.sizing}
+
+/* WILL IT RUN */
+function wrFromLibrary(){var i=parseInt($('wrPick').value,10);if(!isFinite(i))return;var o=LIBRARY[i];$('wrRun').value=o.w;$('wrStart').value=o.s;$('wrAvg').value=Math.round(o.w*o.d/100*10)/10;$('wrType').value=o.t}
+function runWillRun(){var cap=num('wrCap'),cont=num('wrCont'),sg=num('wrSurge'),run=num('wrRun'),st=Math.max(num('wrStart'),run),avg=num('wrAvg')||run,oth=num('wrOther'),hrs=num('wrHours'),f=$('wrType').value==='dc'?0.9:0.85;
+var h='',ok=true;var c1=run+oth<=cont;ok=ok&&c1;h+=row(c1?'PASS':'FAIL','1 · Running watts within continuous output',fmt(run)+' W + '+fmt(oth)+' W other = '+fmt(run+oth)+' W vs '+fmt(cont)+' W continuous.'+(c1?'':' Fix: fewer loads at once, or a larger inverter.'));
+var motor=st>run;h+=row(motor?'YES':'NO','2 · Motor or compressor?',motor?'Starting watts ('+fmt(st)+' W) are higher than running watts: the surge check applies.':'No starting surge entered: the surge check is skipped.');
+if(motor){var c3=st+oth<=sg;ok=ok&&c3;h+=row(c3?'PASS':'FAIL','3 · Starting surge within surge rating',fmt(st)+' W + '+fmt(oth)+' W other = '+fmt(st+oth)+' W vs '+fmt(sg)+' W surge.'+(c3?'':' Fix: start it with nothing else running, add a soft start, or choose a larger unit.'))}else h+=row('N/A','3 · Starting surge','Not applicable without a starting surge.');
+var usable=cap*f,rt=avg>0?usable/avg:Infinity,rtAll=(avg+oth)>0?usable/(avg+oth):Infinity,c4=rt>=hrs;ok=ok&&c4;h+=row(c4?'PASS':'FAIL','4 · Runtime covers your hours','About '+fmt(usable)+' Wh usable ÷ '+fmt(avg,1)+' W average ≈ '+(isFinite(rt)?fmt(rt,1):'∞')+' hours alone'+(oth>0?' (about '+fmt(rtAll,1)+' hours with the other loads running too)':'')+'. Needed: '+fmt(hrs,1)+' hours.'+(c4?'':' Fix: more capacity, recharging, or shorter use.'));
+h+='<div class="alert '+(ok?'blue':'red')+'" style="margin-top:12px;font-size:13px"><strong>'+(ok?'It will run.':'Not as planned.')+'</strong> '+(ok?'Confirm with a test at home on a normal day.':'Apply the fixes above, then check again.')+'</div>';
+$('wrOut').innerHTML=h;RESULTS.willrun={ok:ok,run:run,st:st,cont:cont,sg:sg,rt:rt};return RESULTS.willrun}
+
+/* RUNTIME & CPAP */
+function runRuntime(){var cap=num('rtCap'),w=num('rtW'),f=parseFloat($('rtType').value),hl=Math.min(Math.max(num('rtHealth'),10),100)/100,c=parseFloat($('rtCold').value);var u=cap*f*hl*c,h=w>0?u/w:Infinity;$('rtUse').textContent='≈ '+fmt(u)+' Wh';$('rtUseSub').textContent=fmt(cap)+' Wh × '+f+' usable × '+fmt(hl*100)+'% health'+(c<1?' × '+c+' cold':'');$('rtHours').textContent=isFinite(h)?'≈ '+fmt(h,1)+' h':'—';$('rtHoursSub').textContent=isFinite(h)?'About '+fmt(h/24,1)+' days at '+fmt(w,1)+' W average':'Enter the load watts';$('rtResult').classList.add('open');RESULTS.runtime={cap:cap,w:w,u:u,h:h};return RESULTS.runtime}
+function cpPreset(){var v=$('cpMode').value;if(v!=='custom')$('cpW').value=v}
+function runCpap(){var w=num('cpW'),hr=num('cpHours'),n=Math.max(num('cpNights'),1),f=parseFloat($('cpPath').value),cap=num('cpCap');var night=w*hr,on=night>0?cap*f/night:0,need=night*n/f*1.2;$('cpNight').textContent=fmt(night)+' Wh';$('cpOn').textContent=fmt(on,1)+' nights';$('cpOnSub').textContent=fmt(cap)+' Wh × '+f+' usable ÷ '+fmt(night)+' Wh';$('cpNeed').textContent='≈ '+fmt(r10(need))+' Wh';var okk=on>=n;$('cpVerdict').textContent=okk?'Covers '+n+' night'+(n>1?'s':''):'Short of your goal';var al=[];if(w>=80)al.push(['yellow','Heated humidification more than doubles consumption. Ask your clinician whether dry air is acceptable for a few nights.']);if(f<0.9)al.push(['blue','A DC cord from the manufacturer usually adds runtime by skipping the inverter.']);if(!okk)al.push(['red','Plan recharging (solar, generator, or vehicle) or a larger unit, and write a trigger for leaving home if power cannot be kept.']);al.push(['blue','Test one full night at home at your settings and note the battery drop.']);$('cpAlerts').innerHTML=alerts(al);$('cpResult').classList.add('open');RESULTS.cpap={w:w,night:night,on:on,need:need,n:n};return RESULTS.cpap}
+
+/* RECHARGE */
+function runRecharge(){var need=num('rcNeed'),cap=num('rcCap'),gw=num('rcGenW'),gh=num('rcGenH'),fuel=num('rcFuel'),sw=num('rcSolarW'),psh=parseFloat($('rcSeason').value),cw=num('rcCarW'),ch=num('rcCarH');
+var gen=gw*gh*0.9,sol=sw*psh*0.63,car=cw*ch*0.9,inn=gen+sol+car,use=cap*0.85,bal=inn-need;var batt=need>0?use/(need/24):Infinity;var genHneed=gw>0?Math.max(0,need-sol-car)/(gw*0.9):Infinity,panelsNeed=need/(psh*0.63);
+var h='<div class="result-grid">'+item('Energy in per day','≈ '+fmt(inn)+' Wh','Generator '+fmt(gen)+' + solar '+fmt(sol)+' + vehicle '+fmt(car))+item('Daily balance',(bal>=0?'+':'')+fmt(bal)+' Wh',bal>=0?'Charging covers the daily need':'Battery drains each day')+item('Battery alone',isFinite(batt)?'≈ '+fmt(batt,1)+' h':'—','About '+fmt(use)+' Wh usable')+item('Fuel',fmt(fuel*gh,2)+' gal/day',fmt(fuel*gh*7,1)+' gal per week')+'</div>';
+var al=[];if(bal>=0)al.push(['blue','Sustainable: the daily charging replaces the daily use, as long as fuel and sun hold. Keep the battery above about 60% at sunset.']);else{var days=use/(-bal);al.push(['red','The battery falls by about '+fmt(-bal)+' Wh a day and lasts roughly '+fmt(days,1)+' days on this plan.'])}
+if(gw>0)al.push(['blue','Generator time to balance the day on its own'+(sol+car>0?' (after solar and vehicle)':'')+': about '+fmt(genHneed,1)+' hours.']);al.push(['blue','Solar alone at this sun level would need about '+fmt(r10(panelsNeed))+' W of panels.']);if(gw>0)al.push(['yellow','Generator outdoors only, at least 20 feet from doors, windows, and vents, exhaust away from the house; carbon monoxide alarms inside.']);
+$('rcOut').innerHTML=h+'<div class="alert-list">'+alerts(al)+'</div>';RESULTS.recharge={need:need,inn:inn,gen:gen,sol:sol,car:car,bal:bal,batt:batt,fuelDay:fuel*gh,genHneed:genHneed};return RESULTS.recharge}
+
+/* SIMULATOR */
+var WEATHER=[['storm','Storm',0],['overcast','Overcast',1],['partly','Partly sunny',3],['winter','Winter sun',2.5],['sunny','Sunny',5]];
+function simRow(i,w,need,gh){var o='';for(var k=0;k<WEATHER.length;k++)o+='<option value="'+WEATHER[k][0]+'"'+(WEATHER[k][0]===w?' selected':'')+'>'+WEATHER[k][1]+'</option>';return '<tr><td>Day '+(i+1)+'</td><td><select class="s-w" aria-label="Weather day '+(i+1)+'">'+o+'</select></td><td><input type="number" class="s-n" value="'+need+'" aria-label="Need day '+(i+1)+'"></td><td><input type="number" class="s-g" step="0.5" value="'+gh+'" aria-label="Generator hours day '+(i+1)+'"></td></tr>'}
+function simSet(rows){var h='';for(var i=0;i<7;i++)h+=simRow(i,rows[i][0],rows[i][1],rows[i][2]);$('simBody').innerHTML=h}
+function simExample(){$('smCap').value=2048;$('smGenW').value=1200;$('smSolarW').value=800;simSet([['storm',2505,1],['overcast',2505,2.5],['partly',2505,1],['sunny',1705,0],['sunny',1705,0],['partly',1705,0],['sunny',1705,0]]);runSim()}
+function pshOf(w){for(var k=0;k<WEATHER.length;k++)if(WEATHER[k][0]===w)return WEATHER[k][2];return 0}
+function runSim(){var cap=num('smCap')*0.85,gw=num('smGenW'),sw=num('smSolarW'),trs=$('simBody').querySelectorAll('tr'),soc=cap,out=[],short=0,genT=0;for(var i=0;i<trs.length;i++){var w=trs[i].querySelector('.s-w').value,need=parseFloat(trs[i].querySelector('.s-n').value)||0,gh=parseFloat(trs[i].querySelector('.s-g').value)||0;var g=gw*gh*0.9,s=sw*pshOf(w)*0.63,raw=soc+g+s-need;var miss=raw<0?-raw:0;short+=miss;soc=Math.min(cap,Math.max(0,raw));genT+=gh;out.push({d:i+1,g:g,s:s,need:need,soc:soc,miss:miss})}
+var mx=Math.max.apply(null,out.map(function(o){return Math.max(o.g+o.s,o.need,o.soc)}).concat([cap,1]));mx=Math.ceil(mx/500)*500;$('simChart').style.display='block';var cwid=$('simChart').clientWidth-30;var W=Math.max(280,Math.min(680,cwid||680)),narrow=W<480,H=narrow?240:260,pl=narrow?40:48,pb=34,pt=16,cw=(W-pl-10)/7;var y=function(v){return pt+(H-pt-pb)*(1-v/mx)};var svg='<svg class="svg-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Seven-day simulation chart">';for(var t=0;t<=4;t++){var vv=mx*t/4;svg+='<line x1="'+pl+'" x2="'+(W-6)+'" y1="'+y(vv)+'" y2="'+y(vv)+'" stroke="#30363d"/><text x="'+(pl-6)+'" y="'+(y(vv)+4)+'" fill="#8b949e" font-size="10" text-anchor="end">'+fmt(vv)+'</text>'}
+var pts=[];out.forEach(function(o,i){var x=pl+i*cw+cw*0.12,bw=cw*0.36;svg+='<rect x="'+x+'" y="'+y(o.g)+'" width="'+bw+'" height="'+(y(0)-y(o.g))+'" fill="#8b949e"/><rect x="'+x+'" y="'+y(o.g+o.s)+'" width="'+bw+'" height="'+(y(o.g)-y(o.g+o.s))+'" fill="#f5b041"/><rect x="'+(x+bw+2)+'" y="'+y(o.need)+'" width="'+bw+'" height="'+(y(0)-y(o.need))+'" fill="#58a6ff"/><text x="'+(pl+i*cw+cw/2)+'" y="'+(H-14)+'" fill="#8b949e" font-size="11" text-anchor="middle">'+(narrow?'D':'Day ')+o.d+'</text>';pts.push([pl+i*cw+cw/2,y(o.soc)])});svg+='<polyline fill="none" stroke="#7ee787" stroke-width="2.5" points="'+pts.map(function(p){return p.join(',')}).join(' ')+'"/>';pts.forEach(function(p,i){svg+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#7ee787"/><text x="'+p[0]+'" y="'+(p[1]-8)+'" fill="#e6edf3" font-size="'+(narrow?9.5:10)+'" text-anchor="middle" paint-order="stroke" stroke="#21262d" stroke-width="3">'+(narrow&&out[i].soc>=1000?fmt(out[i].soc/1000,1)+'k':fmt(out[i].soc))+'</text>'});svg+='</svg><div class="legend"><span><i style="background:#8b949e"></i>Generator charging</span><span><i style="background:#f5b041"></i>Solar charging</span><span><i style="background:#58a6ff"></i>Daily need</span><span><i style="background:#7ee787"></i>Battery at end of day (Wh)</span></div>';
+$('simChart').innerHTML=svg;$('simChart').style.display='block';var al=[];if(short>0)al.push(['red','Shortfall: about '+fmt(short)+' Wh of the week&rsquo;s need cannot be supplied. Add generator hours, panels, or cut comfort loads on the short days.']);else al.push(['blue','The plan carries the household through the whole week. Total generator time: '+fmt(genT,1)+' hours.']);var low=out.filter(function(o){return o.soc<cap*0.2&&o.miss===0});if(low.length)al.push(['yellow','The battery ends day '+low.map(function(o){return o.d}).join(', ')+' below 20%. Plan an evening charging session for those days to protect the night.']);$('simOut').innerHTML='<div class="alert-list">'+alerts(al)+'</div>';RESULTS.sim={out:out,short:short,genT:genT};return RESULTS.sim}
+
+/* PANELS */
+function runPanels(){var pw=num('pnW'),voc=num('pnVoc'),vmp=num('pnVmp'),isc=num('pnIsc'),ns=Math.max(1,Math.round(num('pnSeries'))),np=Math.max(1,Math.round(num('pnPar'))),mn=num('pnMinV'),mxv=num('pnMaxV'),ma=num('pnMaxA'),mw=num('pnMaxW'),cf=parseFloat($('pnCold').value);
+var sv=voc*ns,cold=sv*cf,svmp=vmp*ns,cur=isc*np,pow=pw*ns*np;var h='';var vok=cold<=mxv;h+=row(vok?'PASS':'FAIL','Maximum voltage (cold morning)','String Voc '+fmt(sv,1)+' V × '+cf+' ≈ '+fmt(cold,1)+' V vs '+fmt(mxv)+' V limit.'+(vok?(cold>mxv*0.95?' Very close to the limit: leave more margin.':''):' Exceeds the limit: can damage the unit. Use fewer panels in series.'));
+var mok=svmp>=mn;h+=row(mok?'PASS':'FAIL','Minimum voltage to start charging','String Vmp '+fmt(svmp,1)+' V vs '+fmt(mn)+' V minimum.'+(mok?'':' Too low: add a panel in series.'));
+var aok=cur<=ma;h+=row(aok?'PASS':'CHECK','Current','Isc '+fmt(isc,1)+' A × '+np+' string(s) = '+fmt(cur,1)+' A vs '+fmt(ma,1)+' A.'+(aok?'':' Above the limit: many units clip extra current, but confirm in the manual.'));
+var wnote=pow>mw?'Array '+fmt(pow)+' W above the '+fmt(mw)+' W input: the unit uses up to its limit.':(pow<mw*0.6?'Array '+fmt(pow)+' W uses under 60% of the '+fmt(mw)+' W input: room to add panels.':'Array '+fmt(pow)+' W is well matched to the '+fmt(mw)+' W input.');h+=row('INFO','Power',wnote);
+var real=Math.min(pow,mw)*0.7;h+='<div class="result-grid" style="margin-top:12px">'+item('Realistic peak input','≈ '+fmt(real)+' W','About 70% of rated in good sun')+item('Energy on a sunny day','≈ '+fmt(Math.min(pow,mw)*5*0.63)+' Wh','5 peak sun hours, after charging losses')+'</div>';
+var verdict=vok&&mok;h+='<div class="alert '+(verdict?'blue':'red')+'" style="margin-top:12px;font-size:13px"><strong>'+(verdict?'Compatible on voltage.':'Do not connect as configured.')+'</strong> Always confirm polarity with a meter before connecting.</div>';$('pnOut').innerHTML=h;RESULTS.panels={cold:cold,svmp:svmp,cur:cur,pow:pow,ok:verdict};return RESULTS.panels}
+
+/* COMFORT */
+var COMFORT={winter:[['One heated blanket',60,100],['Two heated blankets',120,100],['Low-watt ceramic heater, 400 W, half the time',400,50],['Space heater, 1,500 W, half the time',1500,50]],summer:[['Box fan',75,100],['Small DC fan',10,100],['Window AC 5,000 BTU, 450 W, half the time',450,50],['Inverter mini-split, about 400 W average',400,100],['Portable AC, 1,000 W, 60% of the time',1000,60]]};
+function cfFill(){$('cfOut').innerHTML='<p class="muted">Press <strong>Compare Options</strong>.</p>'}
+function runComfort(){var s=$('cfSeason').value,cap=num('cfCap'),hrs=num('cfHours'),oth=num('cfOther');var left=cap*0.85-oth;var h='<div class="result-grid" style="margin-bottom:10px">'+item('Usable energy','≈ '+fmt(cap*0.85)+' Wh','85% of rated capacity')+item('Left after other loads','≈ '+fmt(Math.max(0,left))+' Wh','For heating or cooling tonight')+'</div>';var mx=Math.max(1,cap*0.85);var list=COMFORT[s];for(var i=0;i<list.length;i++){var avg=list[i][1]*list[i][2]/100,wh=avg*hrs,ok=wh<=left,hh=avg>0?Math.max(0,left)/avg:0;h+='<div class="bar-row"><label>'+list[i][0]+' &mdash; '+fmt(wh)+' Wh per night · '+(ok?'<span style="color:var(--green)">fits</span>':'<span style="color:var(--red)">about '+fmt(hh,1)+' h only</span>')+'</label><div class="bar-track"><div class="bar" style="width:'+Math.min(100,wh/mx*100)+'%;'+(ok?'':'background:linear-gradient(90deg,#f5b041,#da3633)')+'"></div></div></div>'}
+h+='<div class="alert-list">'+alerts([['blue',s==='winter'?'Personal heat first: heated blankets warm a person for a fraction of a room heater&rsquo;s energy. Room heaters only in short sessions while recharging.':'Fans first, with cool water on the skin. Run air conditioning in sessions while the sun or a generator is recharging. Above the high 90s, fans alone do not prevent heat illness (CDC).']])+'</div>';$('cfOut').innerHTML=h;RESULTS.comfort={season:s,left:left};return RESULTS.comfort}
+
+/* COMPARE */
+function unitOf(p){return{name:$(p+'Name').value||p,price:num(p+'Price'),wh:num(p+'Wh'),chem:$(p+'Chem').value,cyc:num(p+'Cycles'),cont:num(p+'Cont'),surge:num(p+'Surge'),ups:num(p+'Ups'),acin:num(p+'AcIn'),sol:num(p+'SolarIn'),ul:$(p+'Ul').value==='yes',war:num(p+'Warr')}}
+function runCompare(){var a=unitOf('ca'),b=unitOf('cb');[a,b].forEach(function(u){u.cpw=u.wh>0?u.price/u.wh:0;u.life=u.wh*0.85*u.cyc/1000;u.cpk=u.life>0?u.price/u.life:0;u.ach=u.acin>0?u.wh/(u.acin*0.9):Infinity});
+function better(x,y,low){if(x===y)return['',''];var ax=low?x<y:x>y;return ax?['&#9733;','']:['','&#9733;']}
+var rows=[['Price per rated Wh','$'+fmt(a.cpw,2),'$'+fmt(b.cpw,2),better(a.cpw,b.cpw,true)],['Cost per kWh over rated life','$'+fmt(a.cpk,2),'$'+fmt(b.cpk,2),better(a.cpk,b.cpk,true)],['Lifetime energy (kWh)',fmt(a.life),fmt(b.life),better(a.life,b.life)],['Usable energy (Wh, AC)',fmt(a.wh*0.85),fmt(b.wh*0.85),better(a.wh,b.wh)],['Continuous / surge (W)',fmt(a.cont)+' / '+fmt(a.surge),fmt(b.cont)+' / '+fmt(b.surge),better(a.cont,b.cont)],['Wall recharge, empty to full',isFinite(a.ach)?'≈ '+fmt(a.ach,1)+' h':'—',isFinite(b.ach)?'≈ '+fmt(b.ach,1)+' h':'—',better(a.ach,b.ach,true)],['Solar input (W)',fmt(a.sol),fmt(b.sol),better(a.sol,b.sol)],['UPS switchover',a.ups>0?fmt(a.ups)+' ms':'none',b.ups>0?fmt(b.ups)+' ms':'none',(a.ups>0)!==(b.ups>0)?(a.ups>0?['&#9733;','']:['','&#9733;']):(a.ups>0?better(a.ups,b.ups,true):['',''])],['Chemistry',a.chem==='lfp'?'LiFePO4':'NMC',b.chem==='lfp'?'LiFePO4':'NMC',a.chem!==b.chem?(a.chem==='lfp'?['&#9733;','']:['','&#9733;']):['','']],['UL 2743 listed',a.ul?'Yes':'No / unknown',b.ul?'Yes':'No / unknown',a.ul!==b.ul?(a.ul?['&#9733;','']:['','&#9733;']):['','']],['Warranty',fmt(a.war)+' years',fmt(b.war)+' years',better(a.war,b.war)]];
+var h='<div class="table-scroll"><table class="sim-table"><thead><tr><th>Criterion</th><th>'+esc(a.name)+'</th><th>'+esc(b.name)+'</th></tr></thead><tbody>';var sa=0,sb=0;rows.forEach(function(r){if(r[3][0])sa++;if(r[3][1])sb++;h+='<tr><td>'+r[0]+'</td><td>'+r[1]+' <span style="color:var(--accent)">'+r[3][0]+'</span></td><td>'+r[2]+' <span style="color:var(--accent)">'+r[3][1]+'</span></td></tr>'});h+='</tbody></table></div>';
+var al=[];var sz=RESULTS.sizing;if(sz){[a,b].forEach(function(u){var miss=[];if(u.wh<sz.cap)miss.push('capacity ('+fmt(u.wh)+' vs '+fmt(r100(sz.cap))+' Wh)');if(u.cont<sz.cont)miss.push('continuous output');if(u.surge<sz.surge)miss.push('surge');al.push([miss.length?'yellow':'blue',esc(u.name)+': '+(miss.length?'below your Navigator requirement for '+miss.join(', ')+'. Add a daily recharge or choose a larger unit.':'meets your Navigator requirement for capacity, continuous output, and surge.')])})}else al.push(['blue','Run the Navigator first to check both units against your own requirement.']);al.push(['blue','&#9733; marks the better value on each line: '+esc(a.name)+' '+sa+', '+esc(b.name)+' '+sb+'. Weigh what matters for you: UPS for medical devices, weight for camping.']);
+$('cmpOut').innerHTML=h+'<div class="alert-list">'+alerts(al)+'</div>';RESULTS.compare={a:a,b:b};return RESULTS.compare}
+
+/* BRIEF */
+function buildBrief(show){var L=[],s=RESULTS.sizing,a=RESULTS.audit;L.push('POWER STATION OUTAGE PLAN');L.push('Plan: '+$('bfName').value);L.push('Main risk: '+$('bfRisk').value+' | People: '+$('bfPeople').value+' | Medical: '+($('bfMedical').value||'none'));if($('bfContact').value)L.push('Out-of-area contact: '+$('bfContact').value);if($('bfNotes').value)L.push('Notes: '+$('bfNotes').value);L.push('');
+L.push('1. WHAT MUST STAY ON');if(a&&a.rows.length){a.rows.forEach(function(r){L.push('- '+r.n+' ('+{E:'essential',I:'important',C:'comfort'}[r.tier]+'): '+fmt(r.w)+' W running, '+fmt(r.s)+' W start, '+fmt(r.wh)+' Wh/day')});L.push('Total: '+fmt(a.total)+' Wh/day (essential '+fmt(a.ess)+' Wh). Peak running '+fmt(a.run)+' W, worst-case start '+fmt(a.start)+' W.')}else L.push('- Complete the Load Audit.');L.push('');
+L.push('2. POWER STATION REQUIREMENT');if(s){L.push('- Rated capacity: about '+fmt(r100(s.cap))+' Wh ('+s.days+' day(s) from the battery, margin x'+s.margin+')');L.push('- Continuous output: at least '+fmt(r10(s.cont))+' W | Surge: at least '+fmt(r100(s.surge))+' W');L.push('- Size class: '+s.cls+(s.v240?' | 240 V loads: transfer switch by a licensed electrician':''))}else L.push('- Run the Navigator.');L.push('');
+L.push('3. RECHARGE');var r=RESULTS.recharge;if(r){L.push('- Energy in per day: about '+fmt(r.inn)+' Wh (generator '+fmt(r.gen)+', solar '+fmt(r.sol)+', vehicle '+fmt(r.car)+')');L.push('- Daily balance: '+fmt(r.bal)+' Wh | Fuel: '+fmt(r.fuelDay,2)+' gal/day | Generator hours to balance: '+fmt(r.genHneed,1))}else L.push('- Run the Recharge Planner.');var sm=RESULTS.sim;if(sm)L.push('- Seven-day simulation: '+(sm.short>0?'shortfall of about '+fmt(sm.short)+' Wh':'covered')+', generator total '+fmt(sm.genT,1)+' h; end-of-day battery: '+sm.out.map(function(o){return fmt(o.soc)}).join(' / ')+' Wh');L.push('');
+if(RESULTS.cpap){var c=RESULTS.cpap;L.push('4. CPAP');L.push('- '+fmt(c.night)+' Wh per night; about '+fmt(c.on,1)+' nights on the unit; '+fmt(r10(c.need))+' Wh needed for '+c.n+' night(s) with margin.');L.push('')}
+if(RESULTS.panels){var p=RESULTS.panels;L.push('SOLAR PANELS');L.push('- Cold-morning string voltage about '+fmt(p.cold,1)+' V; current '+fmt(p.cur,1)+' A; array '+fmt(p.pow)+' W; '+(p.ok?'compatible on voltage.':'NOT compatible as configured.'));L.push('')}
+L.push('FIRST HOUR CHECKLIST');['Lights on; check everyone is safe; look for fire or downed lines','Medical devices on backup; note the battery level','Refrigerator and freezer closed; unplug sensitive electronics; leave one lamp switched on','Report the outage; note the restoration estimate','Choose the plan, assign roles, start the outage log'].forEach(function(x){L.push('[ ] '+x)});L.push('');
+L.push('SAFETY RULES');['Generator outdoors only, at least 20 feet from doors, windows, and vents; exhaust away from the house','Battery-powered carbon monoxide alarms on every level','Never connect a generator or power station to a wall outlet (backfeeding)','Never heat the home with grills, ovens, camp stoves, or outdoor heaters','Leave when medical equipment, temperature, water, or authorities say so'].forEach(function(x){L.push('- '+x)});L.push('');L.push('Emergency: call 911.');L.push('Generated with the Power Station Navigator. Planning tool only; follow equipment manuals and local codes.');
+var txt=L.join('\n');$('bfOutput').value=txt;if(show){openTab('brief');toast('Outage plan generated.')}return txt}
+function copyBrief(){var t=$('bfOutput');if(!t.value)buildBrief(false);t.select();try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(function(){toast('Plan copied.')},function(){document.execCommand('copy');toast('Plan copied.')})}else{document.execCommand('copy');toast('Plan copied.')}}catch(e){toast('Select the text and copy it manually.')}}
+function downloadBrief(){var c=$('bfOutput').value||buildBrief(false);var blob=new Blob([c],{type:'text/plain;charset=utf-8'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='power-station-outage-plan.txt';document.body.appendChild(a);a.click();a.parentNode.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url)},1000);toast('Plan downloaded.')}
+function headerExportBrief(){buildBrief(false);downloadBrief()}
+
+/* SAVE / LOAD */
+function inputIds(){var els=document.querySelectorAll('#home-view input[id],#home-view select[id],#home-view textarea[id]'),ids=[];for(var i=0;i<els.length;i++)if(els[i].id!=='libPick'&&els[i].id!=='wrPick')ids.push(els[i].id);return ids}
+function saveState(){try{var st={v:1,fields:{},audit:[],sim:[],open:{}};inputIds().forEach(function(id){st.fields[id]=$(id).value});getAuditRows().forEach(function(r){st.audit.push({n:r.n,w:r.w,s:r.s,h:r.h,d:r.d,t:r.t,tier:r.tier,pk:r.pk})});var trs=$('simBody').querySelectorAll('tr');for(var i=0;i<trs.length;i++)st.sim.push([trs[i].querySelector('.s-w').value,parseFloat(trs[i].querySelector('.s-n').value)||0,parseFloat(trs[i].querySelector('.s-g').value)||0]);['sizing','willrun','runtime','cpap','recharge','sim','panels','comfort','compare'].forEach(function(k){st.open[k]=!!RESULTS[k]});localStorage.setItem(STORAGE_KEY,JSON.stringify(st));toast('Saved in this browser on this device.')}catch(e){toast('Saving is not available in this browser mode.')}}
+function loadState(silent){var raw=null;try{raw=localStorage.getItem(STORAGE_KEY)}catch(e){}if(!raw){if(!silent)toast('No saved plan found in this browser yet.');return false}var st=JSON.parse(raw);Object.keys(st.fields||{}).forEach(function(id){if($(id))$(id).value=st.fields[id]});$('auditBody').innerHTML='';(st.audit||[]).forEach(function(r){addLoadRow(r)});recalcAudit();if(st.sim&&st.sim.length===7)simSet(st.sim);var o=st.open||{};if(o.sizing)runSizing();if(o.willrun)runWillRun();if(o.runtime)runRuntime();if(o.cpap)runCpap();if(o.recharge)runRecharge();if(o.sim)runSim();if(o.panels)runPanels();if(o.comfort)runComfort();if(o.compare)runCompare();if($('bfOutput').value===''&&o.sizing)buildBrief(false);if(!silent)toast('Saved plan loaded.');return true}
+
+/* INIT */
+function init(){var lad='';LADDER.forEach(function(p){lad+='<div class="ladder-step"><div class="step-num">'+p.s+'</div><div class="step-text"><strong>'+p.a+'</strong><span>'+p.r+'</span></div></div>'});$('ladderContent').innerHTML=lad;
+var pg='';PATHS.forEach(function(p){pg+='<div class="path-card" role="button" tabindex="0" onclick="selectPath('+p.id+')" onkeydown="if(event.key===\'Enter\')selectPath('+p.id+')"><div class="path-icon">'+p.icon+'</div><div><div class="path-name">'+p.name+'</div><div class="path-desc">'+p.desc+'</div></div></div>'});$('pathGrid').innerHTML=pg;
+var pr='';PRESETS.forEach(function(p){pr+='<div class="preset-card" role="button" tabindex="0" onclick="applyPreset(\''+p.id+'\')" onkeydown="if(event.key===\'Enter\')applyPreset(\''+p.id+'\')"><div class="preset-icon">'+p.icon+'</div><div><div class="preset-name">'+p.name+'</div><div class="preset-desc">'+p.desc+'</div></div></div>'});$('presetGrid').innerHTML=pr;
+var opt='<option value="">Choose an appliance to add&hellip;</option>',opt2='<option value="">Choose an appliance&hellip;</option>';LIBRARY.forEach(function(o,i){var t=o.n+' — '+o.w+' W'+(o.s>o.w?' / '+o.s+' W start':'');opt+='<option value="'+i+'">'+esc(t)+'</option>';opt2+='<option value="'+i+'">'+esc(t)+'</option>'});$('libPick').innerHTML=opt;$('wrPick').innerHTML=opt2;
+simSet([['storm',2505,1],['overcast',2505,2.5],['partly',2505,1],['sunny',1705,0],['sunny',1705,0],['partly',1705,0],['sunny',1705,0]]);
+if(!loadState(true)){applyPreset('storm',true);$('szResult').classList.remove('open');delete RESULTS.sizing}}
+document.addEventListener('DOMContentLoaded',init);
+
+</script>
+<div id="pwa-offline" hidden style="position:fixed;right:12px;bottom:12px;z-index:2147483647;font:600 13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:7px 12px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.35)"></div>
+<script>
+/* Hosted copy only (http/https): a service worker keeps the app's own files so it opens with no internet.
+   It never stores what you type. The downloaded file (file://) skips this. */
+(function () {
+  var K = "psn-";
+  function setup() {
+    var el = document.getElementById("pwa-offline");
+    if (!el || !/^https?:$/.test(location.protocol) || !("serviceWorker" in navigator) || !window.caches) return;
+    function check() {
+      return caches.keys().then(function (ks) {
+        ks = ks.filter(function (k) { return k.indexOf(K) === 0; });
+        if (!ks.length) return false;
+        return caches.open(ks[ks.length - 1]).then(function (c) { return c.match("./index.html").then(function (r) { return !!r; }); });
+      }).then(function (ok) {
+        el.hidden = false;
+        if (ok) { el.style.background = "#7ee787"; el.style.color = "#0d1117"; el.textContent = "Ready offline \u2713"; }
+        else { el.style.background = "#f5b041"; el.style.color = "#0d1117"; el.textContent = "Open once with internet, then it works offline."; }
+        if (ok) setTimeout(function () { el.hidden = true; }, 6000);
+        return ok;
+      });
+    }
+    check();
+    navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; })
+      .then(function () { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); return check(); })
+      .then(function (ok) { if (!ok) setTimeout(check, 1500); })
+      .catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup); else setup();
+})();
+</script>
+</body>
+</html>
