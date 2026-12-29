@@ -1,6 +1,6 @@
 /* Power Station Navigator offline copy. Same-origin files only; nothing you type is cached. Cache-first; a new version
    of the app gets a new cache name and replaces the old one. */
-var CACHE = "psn-bb6e083a769c";
+var CACHE = "psn-49c4033bf347";
 var FILES = ["./", "./index.html", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png", "./manifest.webmanifest"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

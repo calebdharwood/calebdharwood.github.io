@@ -1,12 +1,12 @@
 {
  "name": "Power Station Navigator",
  "short_name": "Power Navigator",
- "description": "Companion tool to The Portable Power Station & Solar Generator Bible",
+ "description": "Companion tool to The Portable Power Station & Solar Generator Survival Book",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "theme_color": "#0d1117",
- "background_color": "#0d1117",
+ "theme_color": "#14276B",
+ "background_color": "#F2A71E",
  "icons": [
   {
    "src": "icon-192.png",
